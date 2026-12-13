@@ -3,7 +3,7 @@
 Dimensi | Status | Bukti dan batasan
 ---|---|---
 Source Template Integrity | PASS | SHA-256 7/7 terhadap salinan tempatan, bukan pengesahan versi pelayan
-Source Template Visual Quality | FAIL | B1-001 dan S1-001 terbuka
+Source Template Visual Quality | FAIL | B1-001 dan S1-001 terbuka; S1-002 dicatat 13 Dis (label A8.1 satu baris atas kotak, reka bentuk asal)
 Generated Output Fidelity | PASS | 64 perbandingan dua enjin untuk sampel JS simulasi. Muat turun browser NOT VERIFIED
 Data Mapping Accuracy | NOT VERIFIED | Ujian sampel lulus. Semakan bebas semua cabang dan data sebenar belum dibuat
 Registration Rules Accuracy | NOT VERIFIED | Pilihan manual serta amaran, belum disahkan pemilik
@@ -11,6 +11,8 @@ Physical Print Acceptance | NOT VERIFIED | Tiada cetakan fizikal
 Production Release Readiness | FAIL | NO-GO, tiada kelulusan penerbit, HAT atau ujian browser selesai
 
 Mandat baharu membenarkan pembangunan lokal dan percubaan awal HAT sintetik dengan syarat. Bukan kelulusan operasi. Keputusan terdahulu dan exit 2 dikekalkan. Jangan ubah kod keluar untuk meluluskan produksi.
+
+Nota enjin janaan (13 Disember 2026): dokumen "Surat" (surat pengesahan + halaman peta lakaran) ditambah untuk urusan majikan baharu. Dokumen ini dijana terus oleh aplikasi — bukan templat PERKESO, tiada hash sumber, tiada baris FIELD_VALIDATION_MATRIX, tidak diproses verify.py/gate.py — dan ditanda DRAF pada setiap halaman. Pakej ZIP menjadi 8 fail (uji unit 14 PASS, DOM 17 PASS termasuk kiraan baharu, isolate PASS, xlsx PASS, run.sh exit 2 yang diketahui iaitu B1-001). Output visual Surat disemak pada 100 DPI (artifacts/web/Surat.pdf): susun atur, kotak semak dan bingkai peta selari. Kedudukan gate tiada perubahan: kekal FAIL/NO-GO.
 
 ---
 

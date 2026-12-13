@@ -54,6 +54,7 @@ const nameOf = (f) =>
     ID: t('Permohonan ID Portal', 'Portal ID application'),
     DOM: t('Pekerja domestik', 'Domestic workers'),
     PA: t('Pekerja asing', 'Foreign workers'),
+    Surat: t('Surat pengesahan + peta lakaran', 'Cover letter + sketch map'),
   })[f]
 const types = () => ({
   local: t('Tempatan', 'Local'),
@@ -1042,7 +1043,9 @@ async function generate() {
       if (revision !== id) return
       result.push({ f: job.f, n: job.pages.length, bytes })
     }
-    previews = result.map((r) => ({
+    const surat = result.filter((r) => r.f === 'Surat'),
+      forms = result.filter((r) => r.f !== 'Surat')
+    previews = surat.concat(forms).map((r) => ({
       ...r,
       url: URL.createObjectURL(
         new Blob([r.bytes], { type: 'application/pdf' }),
@@ -1088,6 +1091,15 @@ function preview() {
           t(
             'Tajuk asal bertindih. Semakan sahaja.',
             'Original title overlaps. Review only.',
+          ),
+          'warn',
+        )
+      : '') +
+    (p.f === 'Surat'
+      ? note(
+          t(
+            'Surat dan peta lakaran dijana tempatan. Bukan dokumen rasmi PERKESO.',
+            'The letter and sketch map are generated locally. Not an official PERKESO document.',
           ),
           'warn',
         )

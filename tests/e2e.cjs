@@ -102,8 +102,8 @@ async function run() {
         return fs.readFileSync(dst)
       }
       const zip = await JSZip.loadAsync(await save('[data-act=zip]'))
-      assert.equal(Object.keys(zip.files).length, 7)
-      for (let i = 0; i < 7; i++) {
+      assert.equal(Object.keys(zip.files).length, 8)
+      for (let i = 0; i < 8; i++) {
         await press('view-' + i)
         assert.equal(
           await page.getAttribute('iframe', 'src'),
