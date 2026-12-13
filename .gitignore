@@ -1,0 +1,33 @@
+# Sumber borang PERKESO & fail besar — kekal lokal sahaja (lihat artifacts/*/original.sha256)
+/*.pdf
+/*.bundle
+
+# Output audit yang dijana (zip, png perbandingan, cache)
+*.zip
+artifacts/pdf-quality-audit/compare/
+__pycache__/
+
+# Output render/prob dan log yang dijana oleh audit & ujian
+artifacts/pdf-poc/phase0/
+artifacts/pdf-poc/results/
+artifacts/pdf-poc/semakan-tajuk/
+artifacts/pdf-quality-audit/boxes/
+artifacts/pdf-quality-audit/crops/
+artifacts/pdf-quality-audit/historical/
+artifacts/pdf-quality-audit/masks/
+artifacts/pdf-quality-audit/original/
+artifacts/pdf-quality-audit/render/
+artifacts/pdf-quality-audit/reports/
+artifacts/pdf-quality-audit/test/
+artifacts/web/*.pdf
+artifacts/web/*.png
+artifacts/web/*.xlsx
+artifacts/web/*.log
+artifacts/web/expected.json
+artifacts/web/phase1-fields.csv
+
+# Persediaan agent/harness setempat
+.aws/
+.agents/
+.codex/
+.DS_Store
