@@ -1,0 +1,12 @@
+# Panduan pengguna · ujian lokal
+
+1. Simpan Daftar-Pintar.html dan buka melalui pelayar desktop moden. Gunakan data rekaan sahaja. Tiada pemasangan, akaun atau sambungan internet diperlukan oleh aplikasi. Untuk bahasa Inggeris pilih EN.
+2. Pilih Mulakan Pendaftaran, Pendaftaran Pekerja atau Permohonan ID Portal. Majikan sedia ada boleh dipilih dalam Jenis urusan. Nyatakan entiti, pengenalan, kewarganegaraan dan kategori pekerja secara berasingan.
+3. Semak borang dicadangkan. Pilih atau nyahpilih secara manual. Selepas pilihan manual, pilih Gunakan cadangan semula jika ingin mengikut pekerja terkini.
+4. Masukkan nama dan alamat. Tandakan pilihan sama hanya jika tepat. Untuk telefon berkotak gunakan digit sahaja. Medan faks dan alamat tambahan boleh dikosongkan. Tarikh perakuan, tandatangan dan cap dilengkapkan selepas cetak.
+5. Tambah pekerja, buka tajuk setiap rekod untuk mengedit atau padam. Pilih kategori sebelum mengisi permit, kontrak atau waris. Semak tugasan borang setiap pekerja dan tanda gaji secara manual. Tarikh dan nombor pengenalan harus disemak sendiri.
+6. Untuk Excel gunakan artifacts/web/Templat-Pekerja.xlsx. Cuba dahulu Pekerja-21.xlsx. Gunakan satu helaian, kekalkan tajuk baris pertama, format ID, pasport, permit dan telefon sebagai teks sebelum menaip. Jangan gunakan formula. Tarikh berbentuk YYYY-MM-DD. type ialah local, foreign, dom atau domForeign. sex ialah L atau P. Semak semua baris sebelum Terima. Jenis kosong dicadangkan sebagai local. Maklumat lain dilengkapkan dalam aplikasi.
+7. Semak nama pekerja yang tidak disertakan, amaran dan jumlah halaman. Kesilapan seperti B1 A1 bermaksud nama perusahaan melebihi kapasiti. Kembali dan semak, jangan pendekkan identiti tanpa pengesahan. Untuk satu draf lain, nyahpilih borang yang bermasalah.
+8. Pilih Jana draf PDF. Klik setiap kod untuk melihat halaman atau pilih PDF untuk muat turun. Pilih Semua PDF (ZIP) bagi satu pakej. Jika paparan tertanam tidak disokong, buka fail melalui pembaca PDF peranti. Setelah mengubah data, jana semula dan abaikan fail lama.
+9. Buka & cetak melalui pembaca PDF. Letter 100% disyorkan. A4 memerlukan semakan tepi dan skala seperti PRINT_ACCEPTANCE_TEST.md. B1 mempunyai pertindihan tajuk dan SIP 1 perkongsian perlu semakan manual. Draf ini bukan kelulusan rasmi.
+10. Tekan Reset, tutup tab PDF, dan urus fail muat turun secara berasingan. Jangan muat semula jika mahu mengekalkan sesi semasa.

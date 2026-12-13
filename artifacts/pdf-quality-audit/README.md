@@ -1,0 +1,10 @@
+# Audit digital Daftar Pintar
+
+Jalankan dari akar projek dengan bash artifacts/pdf-quality-audit/run.sh. Rujuk ../../docs/RELEASE_GATE.md. Kekalkan susunan direktori dan semua input Fasa 1. Gunakan Python 3 dengan NumPy, Pillow, pypdf 6.19.0, PyMuPDF 1.27.2.3 dan Poppler 26.12.0. common.py cuba lokasi PyMuPDF sedia ada jika import lalai gagal. Tiada akses rangkaian diperlukan. Larian menjana semula bukti dalam direktori audit ini. Jangan jalankan dengan data pelanggan.
+
+- original mengandungi salinan tepat sumber yang disahkan. test mengandungi 81 ujian serta tujuh salinan reload. Gunakan Sampel-7.zip untuk semakan manusia sahaja.
+- historical menyimpan render load/save, contoh lama dan salinan Semakan yang ditolak. Fail Semakan bukan templat. render menyimpan sumber dan hasil RGB 300 DPI.
+- compare mengandungi pasangan asal di kiri, hasil di kanan, dan heatmap perubahan merah atas putih. rejected-title menggunakan putih untuk perubahan tajuk lama. boxes mempunyai JSON per halaman mengikut ID, indeks setempat, glif, pusat x/y pada 300 DPI dan saiz pt. PNG menunjukkan kotak merah.
+- masks menggunakan putih bagi kawasan glif dibenarkan mengikut kawalan teknikal locked.json. Kelulusan pemilik belum diterima. crops/title mengandungi enam tahap mengikut turutan dalam laporan punca. contact mewarnakan baris 3 biru, baris 4 hijau dan persilangan merah. Imej zones ialah semakan manual terpilih.
+- reports/*-qa.json menyenaraikan halaman, enjin, bilangan glif, piksel berubah, piksel luar dan status. Akhiran -600 ialah perbandingan 600 DPI. *-history merekod fail, enjin, halaman, geometri sama, bilangan piksel luar dan sempadan perbezaan. *-source merekod fon, bait terbenam, matriks dan jejak teks. Fail .stream ialah kandungan dinyahmampat untuk analisis.
+- engine.py ialah prototaip audit untuk data sintetik tetap sahaja. verify.py menguji unjuran dan render. gate.py mengesahkan ekstrak bebas dan keputusan terkumpul. ink.py mengasingkan dakwat dalam memori. negative.py menguji penolakan mutasi. evidence.py menghasilkan semula ringkasan visual dan ZIP selepas ujian.

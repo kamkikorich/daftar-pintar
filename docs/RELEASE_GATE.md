@@ -1,0 +1,40 @@
+# Tujuh keputusan terkini · 13 Disember 2026
+
+Dimensi | Status | Bukti dan batasan
+---|---|---
+Source Template Integrity | PASS | SHA-256 7/7 terhadap salinan tempatan, bukan pengesahan versi pelayan
+Source Template Visual Quality | FAIL | B1-001 dan S1-001 terbuka
+Generated Output Fidelity | PASS | 64 perbandingan dua enjin untuk sampel JS simulasi. Muat turun browser NOT VERIFIED
+Data Mapping Accuracy | NOT VERIFIED | Ujian sampel lulus. Semakan bebas semua cabang dan data sebenar belum dibuat
+Registration Rules Accuracy | NOT VERIFIED | Pilihan manual serta amaran, belum disahkan pemilik
+Physical Print Acceptance | NOT VERIFIED | Tiada cetakan fizikal
+Production Release Readiness | FAIL | NO-GO, tiada kelulusan penerbit, HAT atau ujian browser selesai
+
+Mandat baharu membenarkan pembangunan lokal dan percubaan awal HAT sintetik dengan syarat. Bukan kelulusan operasi. Keputusan terdahulu dan exit 2 dikekalkan. Jangan ubah kod keluar untuk meluluskan produksi.
+
+---
+
+# Keputusan pelepasan · FAIL / NO-GO
+
+Jalankan dari akar projek
+
+```bash
+bash artifacts/pdf-quality-audit/run.sh
+```
+
+Skrip menjana semula laporan dan render. Fail sumber, baseline Fasa 1 dan 28 PDF lama diperlukan. Rujuk README dalam folder audit. Tiada langkah rangkaian.
+
+Pemeriksaan | Status | Bukti di artifacts/pdf-quality-audit
+---|---|---
+Tujuh hash, stream asal, MediaBox, CropBox dan rotation | PASS | original.sha256, verify.py dan reports/*-qa.json
+Lapisan data medan sintetik dan halaman pekerja | PASS | reports/fields.csv, summary.json, gate.py
+Regresi visual dalam dua enjin | PASS | reports/*-qa.json dan compare/
+Kawalan negatif | PASS | reports/negative.json
+Kebolehbacaan tajuk asal | FAIL | reports/ink.json
+Salinan Semakan terdahulu | FAIL | reports/B1-history.json
+Pengesahan pemilik, sumber pelayan terkini dan cetakan fizikal | NOT VERIFIED | Belum ada bukti penerimaan
+Pelepasan | FAIL | reports/gate.log
+
+run.sh memeriksa controls.sha256 sebelum menguji. Digest locked.json mengikat koordinat serta data semua senario. Setiap perubahan tidak dijangka mesti gagal. Jika kes ujian perlu berubah, sediakan cadangan baseline berasingan untuk semakan. Jangan kemas kini kunci semata-mata untuk lulus. Topeng teknikal tidak memberi kelulusan rasmi. Ujian negatif dilaksanakan selepas ujian visual. gate.py menyemak laporan semasa dan bukan pengganti larian penuh.
+
+Kod bukan sifar menandakan gagal atau belum layak. Kod 2 daripada gate.py menunjukkan persilangan dakwat sumber B1, kod 3 bermaksud semakan manusia dan cetakan belum lengkap. Ralat pemeriksaan lain turut menyebabkan skrip berhenti bukan sifar. Tiada GO automatik. Selepas kelulusan templat baharu, semak semula lokasi dan kaedah pemeriksaan tajuk sebelum menggunakannya.
