@@ -18,3 +18,14 @@ Paparan asli PDF, semakan trafik dan ujian desktop/mudah alih memerlukan pelayar
 ## Keputusan
 
 GO bersyarat untuk percubaan manusia lokal dengan data rekaan sahaja. HAT penuh belum diterima. Produksi NO-GO. Lihat RELEASE_GATE.md dan E2E_TEST_REPORT.md.
+
+## Kemas kini 14 Disember 2026
+
+- Normalisasi input: medan teks nama/alamat/jawatan menggunakan Title Case; kod SSM/pasport/poskod dihuruf besar atau digit; e-mel dihuruf kecil; ruang berlebihan dikemaskan.
+- Kad pengenalan Malaysia diformat sebagai `900101-14-5678` semasa menaip dan import XLSX. Medan templat yang hanya mempunyai 12 kotak (DOM A10, ID A1/B2) menerima digit sahaja; medan 14 kotak atau lebih mengekalkan sengkang. Nilai lebih 12 digit tidak dipotong.
+- Telefon Malaysia dinormalisasi ke format tempatan `012-3456789` (+60/60 dibuang). Medan yang templatnya sudah mempunyai sengkang/ruang fizikal mencetak digit sahaja supaya tiada sengkang berganda; bilangan kotak tidak diwajibkan penuh. Medan tanpa ruang fizikal mengekalkan satu sengkang.
+- Setiap medan teks mempunyai contoh placeholder. Nota menjelaskan nama majikan (entiti) berbanding nama perusahaan, dan bahawa "Nama majikan / wakil majikan" pada borang ialah penandatangan. Amaran "Kod majikan / MyCoID kosong" serta medan kod bertanda bintang PA/DOM B1 tidak dikira hilang dalam mod majikan baharu.
+- Penyelidikan sumber rasmi PERKESO: `docs/PERKESO_EMPLOYER_CODE_RESEARCH.md`. Kod majikan ialah output pendaftaran, bukan medan pemohon pada Borang 1/SIP 1; Borang 2/SIP 2 menerima MyCoID sebagai alternatif. Label medan kod ialah "No. kod majikan / MyCoID".
+- Ujian: `node tests/unit.mjs` 27 PASS; `node tests/dom.mjs` 18 PASS; `node tests/isolate.mjs` PASS. `tests/e2e.cjs` tidak dijalankan kerana Playwright/Chromium tiada. `tests/slots.py` dan `tests/pdf.py` tidak dijalankan kerana PDF sumber asal tiada dalam clone ini.
+- `Daftar-Pintar.html` dibina semula daripada objek templat tersemat dan sumber web semasa kerana `build.py` memerlukan PDF asal serta Pillow yang tiada. Hash direkodkan dalam `artifacts/web/app.sha256`.
+- Status gate tidak berubah: FAIL / NO-GO.

@@ -1,6 +1,141 @@
 const codes = ['B1', 'S1', 'B2', 'S2', 'ID', 'PA', 'DOM']
 const strings = (v) => String(v ?? '').trim()
 const dateDigits = (v) => (v ? v.split('-').reverse().join('') : '')
+const titleCase = (v) =>
+  strings(v)
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+    .replace(/(^|[\s\-'’/().])([a-z])/g, (_, a, b) => a + b.toUpperCase())
+const upperField = (v) => strings(v).replace(/\s+/g, ' ').toUpperCase()
+const emailField = (v) => strings(v).replace(/\s+/g, '').toLowerCase()
+const icFormat = (v) => {
+  const d = strings(v).replace(/\D/g, '')
+  if (d.length > 12) return d
+  if (d.length <= 6) return d
+  if (d.length <= 8) return d.slice(0, 6) + '-' + d.slice(6)
+  return d.slice(0, 6) + '-' + d.slice(6, 8) + '-' + d.slice(8)
+}
+const phoneFormat = (v) => {
+  let d = strings(v).replace(/\D/g, '')
+  if (d.startsWith('60')) d = '0' + d.slice(2)
+  else if (d && !d.startsWith('0')) d = '0' + d
+  if (!/^0(1|[3-9])/.test(d) || d.length < 8) return d
+  const p = d.startsWith('01') || d.startsWith('08') ? 3 : 2
+  return d.slice(0, p) + '-' + d.slice(p)
+}
+const fieldKind = {
+  employer: 'title',
+  company: 'title',
+  other: 'title',
+  trade: 'title',
+  address: 'title',
+  city: 'title',
+  state: 'title',
+  premise: 'title',
+  pState: 'title',
+  country: 'title',
+  rep: 'title',
+  app: 'title',
+  sign: 'title',
+  job: 'title',
+  signJob: 'title',
+  name: 'title',
+  site: 'title',
+  link: 'title',
+  kin: 'title',
+  kinAddress: 'title',
+  relation: 'title',
+  scope: 'title',
+  reg: 'upper',
+  code: 'upper',
+  pass: 'upper',
+  permit: 'upper',
+  kind: 'upper',
+  race: 'upper',
+  sex: 'upper',
+  type: 'lower',
+  box: 'upper',
+  bag: 'upper',
+  wdt: 'upper',
+  pBox: 'upper',
+  pBag: 'upper',
+  pWdt: 'upper',
+  post: 'digits',
+  pPost: 'digits',
+  from: 'digits',
+  to: 'digits',
+  personalID: 'ic',
+  repID: 'ic',
+  appID: 'ic',
+  signID: 'ic',
+  id: 'ic',
+  tel: 'phone',
+  mobile: 'phone',
+  mobile2: 'phone',
+  fax: 'phone',
+  personalTel: 'phone',
+  repTel: 'phone',
+  appTel: 'phone',
+  signTel: 'phone',
+  signFax: 'phone',
+  phone: 'phone',
+  kinPhone: 'phone',
+  home: 'phone',
+  email: 'email',
+  personalEmail: 'email',
+  repEmail: 'email',
+  appEmail: 'email',
+  signEmail: 'email',
+  kinEmail: 'email',
+}
+function normalizeField(k, v) {
+  const s = strings(v),
+    kind = fieldKind[k]
+  if (kind === 'title') return titleCase(s)
+  if (kind === 'upper') return upperField(s)
+  if (kind === 'lower') return s.replace(/\s+/g, ' ').toLowerCase()
+  if (kind === 'ic') return icFormat(s)
+  if (kind === 'phone') return phoneFormat(s)
+  if (kind === 'email') return emailField(s)
+  if (kind === 'digits') return s.replace(/\D/g, '')
+  return s.replace(/[ \t]+/g, ' ')
+}
+const fitKind = {
+  B2: { A2: 'ic', A8: 'phone', B5: 'ic', B7: 'phone' },
+  S2: { A2: 'ic', A8: 'phone', B5: 'ic', B7: 'phone' },
+  B1: { A4: 'phone', A5: 'phone', A6: 'phone', B3: 'ic' },
+  S1: { A4: 'phone', A5a: 'phone', A5b: 'phone', A6: 'phone', B3: 'ic' },
+  ID: { A1: 'ic', B2: 'ic', B3: 'phone' },
+  PA: {
+    A11: 'phone',
+    A12: 'phone',
+    B3: 'phone',
+    B4: 'phone',
+    B5: 'ic',
+    C3: 'phone',
+  },
+  DOM: {
+    A7: 'phone',
+    A8: 'phone',
+    A10: 'ic',
+    B5: 'ic',
+    B7: 'phone',
+    C3: 'phone',
+  },
+}
+const compactValue = (v) => String(v).replace(/[-\s().]/g, '')
+const gapAt = (slots, i = 3) => {
+  if (
+    !slots ||
+    slots.length <= i ||
+    !Array.isArray(slots[0]) ||
+    typeof slots[0][0] !== 'number'
+  )
+    return false
+  const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+  const step = d(slots[1], slots[0])
+  return step > 0 && d(slots[i], slots[i - 1]) > step * 1.5
+}
 function suggest(m, workers) {
   const set = new Set(
     m.mode === 'portal' ? ['ID'] : m.mode === 'new' ? ['B1'] : [],
@@ -409,7 +544,8 @@ function surPages(m, jobs, t) {
 function plan(m, workers, selected, t) {
   const warnings = new Set(),
     errors = [],
-    jobs = []
+    jobs = [],
+    newEmployer = m.mode === 'new'
   if (selected.some((f) => ['B1', 'S1', 'ID'].includes(f)) && !m.reg)
     warnings.add(
       t(
@@ -429,8 +565,17 @@ function plan(m, workers, selected, t) {
         'Check am/pm and any additional work addresses.',
       ),
     )
-  if (!m.code && selected.some((f) => !['B1', 'S1'].includes(f)))
-    warnings.add(t('Kod majikan kosong.', 'Employer code is blank.'))
+  if (
+    !m.code &&
+    !newEmployer &&
+    selected.some((f) => !['B1', 'S1'].includes(f))
+  )
+    warnings.add(
+      t(
+        'Kod majikan / MyCoID kosong.',
+        'Employer code / MyCoID is blank.',
+      ),
+    )
   if (!m.employer)
     warnings.add(t('Nama majikan belum diisi.', 'Employer name is blank.'))
   if (selected.includes('B1'))
@@ -443,7 +588,12 @@ function plan(m, workers, selected, t) {
   for (const f of selected) {
     const table = ['B2', 'S2'].includes(f),
       single = ['DOM', 'PA'].includes(f),
-      lay = templates[f].layout
+      lay = templates[f].layout,
+      codeField = ['B2', 'S2'].includes(f)
+        ? 'H1'
+        : ['PA', 'DOM'].includes(f)
+          ? 'B1'
+          : ''
     const group = workers.filter((w) => w.forms.includes(f))
     const pages = []
     if (table || single) {
@@ -493,11 +643,22 @@ function plan(m, workers, selected, t) {
           if (row && k[0] !== 'A') continue
           let v = strings(raw)
           if (!v) {
-            if (templates[f].stars.includes(k)) missing.add(k)
+            if (
+              templates[f].stars.includes(k) &&
+              !(newEmployer && k === codeField)
+            )
+              missing.add(k)
             continue
           }
           let slots = lay[k]
           if (table && k.startsWith('A')) slots = slots[row]
+          const fk = fitKind[f] && fitKind[f][k]
+          if (fk === 'phone' && gapAt(slots)) {
+            v = compactValue(v)
+          } else if (fk && slots && v.length > slots.length) {
+            const compact = compactValue(v)
+            if (compact.length <= slots.length) v = compact
+          }
           if (['B1', 'S1'].includes(f)) {
             const b = f === 'B1'
             if (k === 'A8.1') {

@@ -260,9 +260,118 @@ function landing() {
     '</div></section></div></main>'
   )
 }
+function example(k) {
+  return (
+    {
+      employer: t(
+        'Contoh: Maju Jaya Sdn. Bhd. atau Ali bin Abu',
+        'Example: Maju Jaya Sdn. Bhd. or Ali bin Abu',
+      ),
+      company: t(
+        'Contoh: Kedai Makan Maju Jaya (jika berbeza)',
+        'Example: Maju Jaya Restaurant (if different)',
+      ),
+      reg: t(
+        'Contoh: 202301234567 atau 900101-14-5678',
+        'Example: 202301234567 or 900101-14-5678',
+      ),
+      code: t(
+        'Contoh: E1234567890 / MyCoID',
+        'Example: E1234567890 / MyCoID',
+      ),
+      trade: t('Contoh: Kedai runcit', 'Example: Grocery shop'),
+      other: t(
+        'Contoh: Yayasan / badan berkanun',
+        'Example: Foundation / statutory body',
+      ),
+      address: t(
+        'Contoh: No. 12, Jalan Merdeka, Taman Maju',
+        'Example: No. 12, Jalan Merdeka, Taman Maju',
+      ),
+      city: t('Contoh: Keningau', 'Example: Keningau'),
+      post: t('Contoh: 89000', 'Example: 89000'),
+      state: t('Contoh: Sabah', 'Example: Sabah'),
+      premise: t(
+        'Contoh: Lot 5, Jalan Perindustrian',
+        'Example: Lot 5, Jalan Perindustrian',
+      ),
+      pPost: t('Contoh: 89000', 'Example: 89000'),
+      pState: t('Contoh: Sabah', 'Example: Sabah'),
+      tel: t('Contoh: 03-12345678', 'Example: 03-12345678'),
+      email: t('Contoh: admin@syarikat.com', 'Example: admin@company.com'),
+      mobile: t('Contoh: 012-3456789', 'Example: 012-3456789'),
+      mobile2: t('Contoh: 019-8765432', 'Example: 019-8765432'),
+      fax: t('Contoh: 03-12345678', 'Example: 03-12345678'),
+      box: t('Contoh: 12345', 'Example: 12345'),
+      bag: t('Contoh: 12345', 'Example: 12345'),
+      wdt: t('Contoh: 12345', 'Example: 12345'),
+      pBox: t('Contoh: 12345', 'Example: 12345'),
+      pBag: t('Contoh: 12345', 'Example: 12345'),
+      pWdt: t('Contoh: 12345', 'Example: 12345'),
+      country: t('Contoh: Malaysia', 'Example: Malaysia'),
+      personalID: t('Contoh: 900101-14-5678', 'Example: 900101-14-5678'),
+      personalEmail: t('Contoh: ali@email.com', 'Example: ali@email.com'),
+      personalTel: t('Contoh: 012-3456789', 'Example: 012-3456789'),
+      rep: t('Contoh: Ali bin Abu', 'Example: Ali bin Abu'),
+      repID: t('Contoh: 900101-14-5678', 'Example: 900101-14-5678'),
+      repTel: t('Contoh: 012-3456789', 'Example: 012-3456789'),
+      repEmail: t('Contoh: ali@email.com', 'Example: ali@email.com'),
+      job: t('Contoh: Pengurus', 'Example: Manager'),
+      signJob: t('Contoh: Pengurus', 'Example: Manager'),
+      app: t('Contoh: Siti binti Ahmad', 'Example: Siti binti Ahmad'),
+      appID: t('Contoh: 900101-14-5678', 'Example: 900101-14-5678'),
+      appTel: t('Contoh: 012-3456789', 'Example: 012-3456789'),
+      appEmail: t('Contoh: siti@email.com', 'Example: siti@email.com'),
+      sign: t('Contoh: Ali bin Abu', 'Example: Ali bin Abu'),
+      signID: t('Contoh: 900101-14-5678', 'Example: 900101-14-5678'),
+      signTel: t('Contoh: 012-3456789', 'Example: 012-3456789'),
+      signEmail: t('Contoh: ali@email.com', 'Example: ali@email.com'),
+      signFax: t('Contoh: 03-12345678', 'Example: 03-12345678'),
+      name: t('Contoh: Ahmad bin Ali', 'Example: Ahmad bin Ali'),
+      id: t('Contoh: 900101-14-5678', 'Example: 900101-14-5678'),
+      pass: t('Contoh: A12345678', 'Example: A12345678'),
+      permit: t('Contoh: PLKS 123456', 'Example: PLKS 123456'),
+      phone: t('Contoh: 012-3456789', 'Example: 012-3456789'),
+      site: t(
+        'Contoh: No. 12, Jalan Merdeka',
+        'Example: No. 12, Jalan Merdeka',
+      ),
+      link: t(
+        'Contoh: Bapa / Ibu / Suami',
+        'Example: Father / Mother / Husband',
+      ),
+      from: t('Contoh: 0800', 'Example: 0800'),
+      to: t('Contoh: 1700', 'Example: 1700'),
+      scope: t(
+        'Contoh: Menjaga rumah dan memasak',
+        'Example: Housekeeping and cooking',
+      ),
+      kin: t('Contoh: Siti binti Ahmad', 'Example: Siti binti Ahmad'),
+      kinAddress: t(
+        'Contoh: No. 12, Jalan Merdeka',
+        'Example: No. 12, Jalan Merdeka',
+      ),
+      kinPhone: t('Contoh: 012-3456789', 'Example: 012-3456789'),
+      relation: t('Contoh: Isteri', 'Example: Wife'),
+      kinEmail: t('Contoh: siti@email.com', 'Example: siti@email.com'),
+      home: t('Contoh: 087-123456', 'Example: 087-123456'),
+      kind: t('Contoh: KP', 'Example: KP'),
+      race: t('Contoh: MYS', 'Example: MYS'),
+      dob: t('Contoh: 01/01/1990', 'Example: 01/01/1990'),
+      start: t('Contoh: 01/01/2026', 'Example: 01/01/2026'),
+      passFrom: t('Contoh: 01/01/2025', 'Example: 01/01/2025'),
+      passTo: t('Contoh: 31/12/2029', 'Example: 31/12/2029'),
+      permitFrom: t('Contoh: 01/01/2026', 'Example: 01/01/2026'),
+      permitTo: t('Contoh: 31/12/2026', 'Example: 31/12/2026'),
+      contractFrom: t('Contoh: 01/01/2026', 'Example: 01/01/2026'),
+      contractTo: t('Contoh: 31/12/2026', 'Example: 31/12/2026'),
+    }[k] || ''
+  )
+}
 function field(o, k, label, options, kind = 'text') {
   const id = (o === m ? 'm' : o.uid) + '-' + k,
     val = o[k] ?? '',
+    ex = kind === 'text' || kind === 'date' ? example(k) : '',
     a =
       'id="' +
       id +
@@ -306,7 +415,12 @@ function field(o, k, label, options, kind = 'text') {
         kind +
         '" value="' +
         esc(val) +
-        '">') +
+        '"' +
+        (kind === 'text' && ex
+          ? ' placeholder="' + esc(ex) + '"'
+          : '') +
+        (ex ? ' title="' + esc(ex) + '"' : '') +
+        '>') +
     '</label>'
   )
 }
@@ -370,6 +484,12 @@ function intro() {
     ) +
     note(
       t(
+        'Pilih "Majikan baharu" jika belum mempunyai kod majikan. Kod majikan diperoleh selepas pendaftaran majikan.',
+        'Choose "New employer" if you do not have an employer code yet. The employer code is issued after employer registration.',
+      ),
+    ) +
+    note(
+      t(
         'Cadangan sahaja. Sahkan keperluan dengan PERKESO, terutama kes campuran, majikan asing, lesen negeri dan domestik asing. Dokumen tambahan seperti pengisytiharan tanggungan mungkin diperlukan.',
         'Suggestions only. Confirm requirements with PERKESO, particularly mixed workforces, foreign employers, state licences and foreign domestic workers. Additional documents such as dependant declarations may be needed.',
       ),
@@ -394,7 +514,7 @@ function employer() {
   const address = biz || id || dom
   return (
     grid(
-      F('employer', t('Nama majikan', 'Employer name')),
+      F('employer', t('Nama majikan (entiti)', 'Employer name (entity)')),
       biz || id
         ? F(
             'reg',
@@ -407,10 +527,26 @@ function employer() {
       chosen.some((x) => !['B1', 'S1'].includes(x))
         ? F(
             'code',
-            t('Kod majikan jika tersedia', 'Employer code if available'),
+            m.mode === 'new'
+              ? t(
+                  'No. kod majikan / MyCoID (kosongkan jika belum ada)',
+                  'Employer code / MyCoID (leave blank if not available)',
+                )
+              : t(
+                  'No. kod majikan / MyCoID (jika ada)',
+                  'Employer code / MyCoID (if available)',
+                ),
           )
         : '',
     ) +
+    (m.mode === 'new' && chosen.some((x) => !['B1', 'S1'].includes(x))
+      ? note(
+          t(
+            'Borang 2/SIP 2 mempunyai ruangan "No. Kod Majikan / MyCoID". Majikan baharu belum mempunyai kod majikan: masukkan MyCoID/No. pendaftaran perniagaan jika ada, atau biarkan kosong. Kod majikan dikeluarkan oleh PERKESO selepas pendaftaran.',
+            'Form 2/EIS 2 has an "Employer Code / MyCoID" header. A new employer does not have an employer code yet: enter MyCoID/business registration number if available, or leave it blank. The employer code is issued by PERKESO after registration.',
+          ),
+        )
+      : '') +
     (enterprise
       ? check(
           m,
@@ -422,7 +558,13 @@ function employer() {
         ) +
         grid(
           !m.sameName
-            ? F('company', t('Nama perusahaan', 'Business name'))
+            ? F(
+                'company',
+                t(
+                  'Nama perusahaan (jika berbeza)',
+                  'Business name (if different)',
+                ),
+              )
             : '',
           biz ? F('trade', t('Jenis perusahaan', 'Business activity')) : '',
           biz && !['sole', 'partner', 'sdn', 'bhd', 'plt'].includes(m.entity)
@@ -436,6 +578,12 @@ function employer() {
                 form: t('Borang caruman bulanan', 'Monthly contribution form'),
               })
             : '',
+        ) +
+        note(
+          t(
+            'Nama majikan (entiti) ialah pihak yang mendaftar dengan PERKESO (individu atau syarikat). Nama perusahaan ialah nama perniagaan/entiti, cth "Syarikat ABC Sdn Bhd". Bagi Sdn Bhd/Berhad, isi nama syarikat di Nama perusahaan. Tandakan kotak hanya jika nama perniagaan sama dengan nama majikan (lazimnya individu, tuanpunya tunggal atau majikan domestik). Ruangan "Nama majikan / wakil majikan" pada borang ialah penandatangan, diisi di langkah seterusnya.',
+            'Employer name (entity) is the party registering with PERKESO (individual or company). Business name is the business/entity name, e.g. "Syarikat ABC Sdn Bhd". For Sdn Bhd/Berhad, enter the company name as the business name. Tick the box only if the business name matches the employer name (typically individuals, sole proprietors or domestic employers). The "Employer name / representative" field on the form is the signatory, entered in the next step.',
+          ),
         )
       : '') +
     (address
@@ -545,7 +693,18 @@ function people() {
         'Reuse details only for the same person and contact purpose. Sign, date and stamp after printing.',
       ),
     ) +
-    title(t('Wakil majikan', 'Employer representative')) +
+    title(
+      t(
+        'Wakil majikan (penandatangan)',
+        'Employer representative (signatory)',
+      ),
+    ) +
+    note(
+      t(
+        'Nama pada blok pengesahan/tandatangan borang (B1, S1, B2, S2, ID, PA, DOM) diambil daripada ruangan ini atau bahagian Penandatangan. Ruangan ini ialah orang yang menandatangani, bukan nama perusahaan.',
+        'The name in the form’s declaration/signature block (B1, S1, B2, S2, ID, PA, DOM) comes from this section or the Signatory section. This is the person signing, not the business name.',
+      ),
+    ) +
     info(
       'rep',
       (needsID || id) && 'repID',
@@ -852,6 +1011,8 @@ async function workbook(file) {
   return rows.map((r) => {
     if (r.some((v, i) => v && !keys[i])) fail()
     const obj = Object.fromEntries(keys.map((k, i) => [k, r[i] || '']))
+    if (obj.id && /^\d+(\.\d+)?e[+-]?\d+$/i.test(obj.id)) fail()
+    for (const k of Object.keys(obj)) obj[k] = normalizeField(k, obj[k])
     obj.type = obj.type || 'local'
     if (
       (obj.id && /^\d+(\.\d+)?e[+-]?\d+$/i.test(obj.id)) ||
@@ -1222,7 +1383,11 @@ function gotoStep(i) {
   scrollTo(0, 0)
 }
 function appendWorker(data, open = false) {
-  workers.push({ ...data, uid: ++uid, open, forms: formsFor(data.type) })
+  const w = {}
+  for (const [k, v] of Object.entries(data))
+    w[k] =
+      typeof v === 'string' || typeof v === 'number' ? normalizeField(k, v) : v
+  workers.push({ ...w, uid: ++uid, open, forms: formsFor(w.type) })
 }
 root.addEventListener(
   'toggle',
@@ -1235,6 +1400,11 @@ root.addEventListener(
   },
   true,
 )
+function normalizeInput(k, v) {
+  return k === 'reg' && m.method === 'kp' && /^[\d\s-]+$/.test(v)
+    ? icFormat(v)
+    : normalizeField(k, v)
+}
 root.addEventListener('input', (ev) => {
   const el = ev.target,
     k = el.dataset.field
@@ -1243,11 +1413,37 @@ root.addEventListener('input', (ev) => {
     el.dataset.owner === 'm'
       ? m
       : workers.find((w) => w.uid == el.dataset.owner)
-  o[k] = el.value
+  const raw = el.value
+  const value = normalizeInput(k, raw)
+  const shown = /\s$/.test(raw) && !/\s$/.test(value) ? value + ' ' : value
+  if (shown !== raw) {
+    const at = el.selectionStart
+    el.value = shown
+    if (at != null && el.setSelectionRange) {
+      const p = Math.max(
+        0,
+        Math.min(shown.length, at + shown.length - raw.length),
+      )
+      el.setSelectionRange(p, p)
+    }
+  }
+  o[k] = value
   invalidate()
   if (k === 'name' && o !== m)
     el.closest('details.employee').querySelector('summary span').textContent =
       o.name || t('Pekerja', 'Worker')
+})
+root.addEventListener('focusout', (ev) => {
+  const el = ev.target
+  if (
+    !el.dataset.field ||
+    el.tagName === 'SELECT' ||
+    el.type === 'checkbox' ||
+    el.type === 'date'
+  )
+    return
+  const value = normalizeInput(el.dataset.field, el.value)
+  if (value !== el.value) el.value = value
 })
 root.addEventListener('change', async (ev) => {
   const el = ev.target,
@@ -1305,6 +1501,13 @@ root.addEventListener('change', async (ev) => {
       m.other = ''
       m.registry = ''
     }
+    if (
+      ds.field === 'method' &&
+      o === m &&
+      el.value === 'kp' &&
+      /^[\d\s-]+$/.test(m.reg || '')
+    )
+      m.reg = icFormat(m.reg)
   }
   draw()
 })

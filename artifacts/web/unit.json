@@ -12,5 +12,18 @@
   "mismatched worker excluded by selection",
   "unsupported glyph fails without truncation",
   "phone optional",
-  "unknown employer code warning"
+  "unknown employer code warning",
+  "new employer code optional",
+  "title case text",
+  "uppercase code",
+  "ic format",
+  "phone local format",
+  "landline format",
+  "invalid phone untouched",
+  "ic leaves overflow visible",
+  "email normalised",
+  "ic fits 12-slot DOM",
+  "phone fits 11-slot B2",
+  "phone gap field drops printed dash",
+  "phone flat field keeps dash"
 ]

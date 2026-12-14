@@ -89,15 +89,35 @@ for (let k of ['ID', 'PA', 'DOM']) {
   el.dispatchEvent(new window.Event('change', { bubbles: true }))
 }
 click('next')
+assert.equal(
+  $('#m-employer').getAttribute('placeholder'),
+  'Contoh: Maju Jaya Sdn. Bhd. atau Ali bin Abu',
+)
+assert.match($('#m-code').getAttribute('placeholder'), /^Contoh:/)
+assert(
+  document.body.textContent.includes(
+    'Nama majikan (entiti) ialah pihak yang mendaftar',
+  ),
+)
+assert(document.body.textContent.includes('No. Kod Majikan / MyCoID'))
+assert(document.body.textContent.includes('atau biarkan kosong'))
+set('m-employer', 'ENTITI ')
+assert.equal($('#m-employer').value, 'Entiti ')
+assert.equal(app.get().m.employer, 'Entiti')
 set('m-employer', 'ENTITI UJIAN')
 set('m-sameName', true)
+app.get().m.method = 'kp'
+set('m-reg', '900101145678')
+assert.equal(app.get().m.reg, '900101-14-5678')
+app.get().m.method = 'sabah'
 set('m-reg', 'TEST000001')
 set('m-code', 'TESTCODE01')
 set('m-address', 'BLOK UJIAN')
 set('m-post', '00000')
 set('m-state', 'SABAH')
 set('m-sameAddress', true)
-set('m-tel', '0001234567')
+set('m-tel', '+60 12-000 0000')
+assert.equal(app.get().m.tel, '012-0000000')
 set('m-request', 'new')
 set('m-branch', 'main')
 click('next')
@@ -118,8 +138,14 @@ for (const [i, type] of [
   set(i + '-sex', 'P')
   if (i === 2) set('2-pass', 'TESTP001')
   else set(i + '-id', '00000000000' + i)
+  if (i === 2) set('2-phone', '+60 12-000 0001')
   if (i > 1) set(i + '-kin', 'WARIS UJIAN')
 }
+assert.equal(app.get().workers[0].id, '000000-00-0001')
+assert.equal(app.get().workers[0].name, 'Pekerja Ujian 01')
+assert.equal(app.get().workers[1].phone, '012-0000001')
+assert.match($('#1-name').getAttribute('placeholder'), /^Contoh: Ahmad bin Ali/)
+assert.match($('#2-phone').getAttribute('placeholder'), /^Contoh: 012-3456789/)
 click('add')
 click('del-4')
 assert.equal(app.get().workers.length, 3)
@@ -229,14 +255,17 @@ const excel21 = await app.workbook(
   new Blob([fs.readFileSync(dir + 'Pekerja-21.xlsx')]),
 )
 assert.equal(excel21.length, 21)
-assert.equal(excel21[20].id, '000000000021')
+assert.equal(excel21[20].id, '000000-00-0021')
+assert.equal(excel21[20].name, 'Pekerja Ujian 21')
 pass('xlsx fixture 21 rows')
 let rows = [
   ['name', 'id', 'type'],
   ['UJIAN', '000000000001', 'local'],
 ]
 let file = await excel(rows)
-assert.equal((await app.workbook(file))[0].id, '000000000001')
+const imported = await app.workbook(file)
+assert.equal(imported[0].id, '000000-00-0001')
+assert.equal(imported[0].name, 'Ujian')
 await assert.rejects(app.workbook(await excel([...rows, rows[1]])))
 click('start-worker')
 click('next')
@@ -249,6 +278,24 @@ assert.equal(app.get().workers.length, 0)
 click('accept')
 assert.equal(app.get().workers.length, 1)
 pass('xlsx review acceptance and duplicate rejection')
+click('reset')
+click('start-new')
+const paForm = $('[data-form="PA"]')
+paForm.checked = true
+paForm.dispatchEvent(new window.Event('change', { bubbles: true }))
+click('next')
+set('m-employer', 'ENTITI BAHARU')
+set('m-sameName', true)
+const newPlan = app.plan(
+  app.get().m,
+  app.get().workers,
+  app.get().chosen,
+  (x) => x,
+)
+assert(!newPlan.warnings.some((w) => w.includes('Kod majikan')))
+assert(!newPlan.warnings.some((w) => w.includes('B1')))
+pass('new employer code optional')
+click('reset')
 assert(
   app.plan({ company: 'X'.repeat(51) }, [], ['B1'], (x) => x).errors.length,
 )

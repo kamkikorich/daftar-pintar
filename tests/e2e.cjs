@@ -64,7 +64,8 @@ async function run() {
       await page.fill('#m-post', '00000')
       await page.fill('#m-state', 'SABAH')
       await page.check('#m-sameAddress')
-      await page.fill('#m-tel', '0001234567')
+      await page.fill('#m-tel', '+60 12-000 0000')
+      assert.equal(await page.inputValue('#m-tel'), '012-0000000')
       await page.selectOption('#m-request', 'new')
       await page.selectOption('#m-branch', 'main')
       await view('-employer')
@@ -86,7 +87,13 @@ async function run() {
         await page.fill(field('start'), '2026-01-01')
         await page.selectOption(field('sex'), 'P')
         if (i === 2) await page.fill(field('pass'), 'TESTP001')
-        else await page.fill(field('id'), '00000000000' + i)
+        else {
+          await page.fill(field('id'), '90010114567' + i)
+          assert.equal(
+            await page.inputValue(field('id')),
+            '900101-14-567' + i,
+          )
+        }
         if (i > 1) await page.fill(field('kin'), 'WARIS UJIAN')
       }
       await press('next')

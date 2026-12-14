@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const {suggest,plan,mapped}=new Function('templates',fs.readFileSync('web/pdf.js','utf8')+';return {suggest,plan,mapped}')(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('web/layout.json'))).map(([f,layout])=>[f,{layout,stars:[]}])))
+const {suggest,plan,mapped,normalizeField,icFormat,phoneFormat}=new Function('templates',fs.readFileSync('web/pdf.js','utf8')+';return {suggest,plan,mapped,normalizeField,icFormat,phoneFormat}')(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('web/layout.json'))).map(([f,layout])=>[f,{layout,stars:[]}])))
 const cases=[]
 function test(desc,fn){fn();cases.push(desc)}
 const args={mode:'new',type:'local'}
@@ -17,6 +17,19 @@ test('blank templates no data',()=>assert(plan({},[],['B1','S1','B2','S2','ID','
 test('mismatched worker excluded by selection',()=>assert(!plan({},[{forms:['DOM'],name:'XXX'}],['PA'],s=>s).jobs[0].pages[0].length))
 test('unsupported glyph fails without truncation',()=>assert(plan({company:'Ñ'},[],['B1'],s=>s).errors.length))
 test('phone optional',()=>assert(!plan({company:'UJIAN'},[],['B1'],s=>s).errors.length))
-test('unknown employer code warning',()=>assert(plan({},[],['B2'],s=>s).warnings.some(w=>w.includes('Kod majikan'))))
+test('unknown employer code warning',()=>assert(plan({mode:'existing'},[],['B2'],s=>s).warnings.some(w=>w.includes('Kod majikan'))))
+test('new employer code optional',()=>assert(!plan({mode:'new'},[],['B2'],s=>s).warnings.some(w=>w.includes('Kod majikan'))))
+test('title case text',()=>assert.equal(normalizeField('employer','  ali   bin abu '),'Ali Bin Abu'))
+test('uppercase code',()=>assert.equal(normalizeField('reg','test000001'),'TEST000001'))
+test('ic format',()=>assert.equal(icFormat('900101145678'),'900101-14-5678'))
+test('phone local format',()=>assert.equal(phoneFormat('+60 12-345 6789'),'012-3456789'))
+test('landline format',()=>assert.equal(phoneFormat('082123456'),'082-123456'))
+test('invalid phone untouched',()=>assert.equal(phoneFormat('0001234567'),'0001234567'))
+test('ic leaves overflow visible',()=>assert.equal(icFormat('1234567890123'),'1234567890123'))
+test('email normalised',()=>assert.equal(normalizeField('email','  A@B.Com '),'a@b.com'))
+test('ic fits 12-slot DOM',()=>assert.equal(plan({},[{type:'dom',name:'X',id:'900101-14-5678',start:'2026-01-01',forms:['DOM']}],['DOM'],s=>s).errors.length,0))
+test('phone fits 11-slot B2',()=>assert.equal(plan({},[{type:'local',name:'X',id:'900101-14-5678',start:'2026-01-01',phone:'011-12345678',forms:['B2']}],['B2'],s=>s).errors.length,0))
+test('phone gap field drops printed dash',()=>assert.equal(plan({mode:'new',tel:'087-123456'},[],['S1'],s=>s).jobs.find(j=>j.f==='S1').pages[0].filter(m=>m[0]==='A4').map(m=>m[1]).join(''),'087123456'))
+test('phone flat field keeps dash',()=>assert.equal(plan({mode:'portal',employer:'X',reg:'202301234567',app:'Siti',appID:'900101-14-5678',appTel:'012-3456789',appEmail:'a@b.com',sign:'Ali',signJob:'Pengurus'},[],['ID'],s=>s).jobs.find(j=>j.f==='ID').pages[0].filter(m=>m[0]==='B3').map(m=>m[1]).join(''),'012-3456789'))
 fs.writeFileSync('artifacts/web/unit.json',JSON.stringify(cases,null,2))
 console.log(cases.length,'PASS')
