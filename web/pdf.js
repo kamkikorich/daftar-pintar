@@ -136,6 +136,27 @@ const gapAt = (slots, i = 3) => {
   const step = d(slots[1], slots[0])
   return step > 0 && d(slots[i], slots[i - 1]) > step * 1.5
 }
+const manualDate = {
+  B1: [408, 618],
+  S1: [408, 644],
+  B2: [595, 482],
+  S2: [595, 482],
+  PA: [418, 726],
+  DOM: [472, 752],
+  ID: [488, 581],
+}
+const dateSlots = (x, y) => {
+  const out = []
+  for (let j = 0; j < 8; j++) {
+    const px =
+      x + 7 + 13.6 * j + (j >= 2 ? 2.3 : 0) + (j >= 4 ? 2.3 : 0)
+    out.push([
+      Math.round(px * 4.125 * 100) / 100,
+      Math.round(y * 4.125 * 100) / 100,
+    ])
+  }
+  return out
+}
 function suggest(m, workers) {
   const set = new Set(
     m.mode === 'portal' ? ['ID'] : m.mode === 'new' ? ['B1'] : [],
@@ -408,7 +429,13 @@ function surPages(m, jobs, t) {
   p1.push(T(ctr(judul, 14), 92, judul, 14, 1))
   p1.push(T(ctr(sub, 10), 112, sub, 10, 1))
   let y = 142
-  p1.push(T(54, y, t('Tarikh: ______ / ______ / ____________', 'Date: ______ / ______ / ____________')))
+  const surDate = /^\d{8}$/.test(dateDigits(strings(m.formDate)))
+    ? dateDigits(strings(m.formDate)).replace(
+        /(\d{2})(\d{2})(\d{4})/,
+        '$1/$2/$3',
+      )
+    : '______ / ______ / ____________'
+  p1.push(T(54, y, t('Tarikh: ', 'Date: ') + surDate))
   y += 24
   p1.push(T(54, y, 'Tuan/Puan,'))
   y += 14
@@ -484,9 +511,9 @@ function surPages(m, jobs, t) {
       60,
       y,
       t(
-        'Tandatangan: ______________________________    Tarikh: ____ / ____ / ______',
-        'Signature: ______________________________    Date: ____ / ____ / ______',
-      ),
+        'Tandatangan: ______________________________    Tarikh: ',
+        'Signature: ______________________________    Date: ',
+      ) + surDate,
     ),
   )
   y += 14
@@ -782,6 +809,22 @@ function plan(m, workers, selected, t) {
             ) +
             [...missing].join(', '),
         )
+      const dateKey = {
+        B1: 'B5',
+        S1: 'B5',
+        B2: 'B2',
+        S2: 'B2',
+        PA: 'D4',
+        DOM: 'D3',
+        ID: 'C5',
+      }[f]
+      const datePos = manualDate[f]
+      const dateValue = dateDigits(strings(m.formDate))
+      if (dateKey && datePos && /^\d{8}$/.test(dateValue)) {
+        const dateBoxes = dateSlots(datePos[0], datePos[1])
+        for (let i = 0; i < 8; i++)
+          marks.push([dateKey, dateValue[i], ...dateBoxes[i]])
+      }
       pages.push(marks)
     }
     jobs.push({ f, pages })

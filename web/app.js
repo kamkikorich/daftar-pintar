@@ -13,6 +13,12 @@ let en = false,
   busy = false,
   uid = 0
 const t = (a, b) => (en ? b : a)
+const todayISO = () => {
+  const d = new Date()
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10)
+}
 const esc = (x) =>
   String(x ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
 const root = document.getElementById('root')
@@ -43,6 +49,8 @@ const btn = (id, text, ic = '', cls = '') =>
 const grid = (...s) => '<div class="grid">' + s.join('') + '</div>'
 const detail = (title, content) =>
   '<details><summary>' + title + '</summary>' + content + '</details>'
+const block = (title, content) =>
+  '<div class="field-block"><h4>' + title + '</h4>' + content + '</div>'
 const title = (x) => '<h3>' + x + '</h3>'
 const note = (x, c = 'note') => '<div class="' + c + '">' + x + '</div>'
 const nameOf = (f) =>
@@ -108,7 +116,7 @@ function reset() {
 }
 function start(mode) {
   if (step < 0 && !m.mode) {
-    m = { mode, type: 'local', sameName: true }
+    m = { mode, type: 'local', sameName: true, formDate: todayISO() }
     manual = false
   } else if (m.mode !== mode) {
     invalidate()
@@ -357,6 +365,7 @@ function example(k) {
       home: t('Contoh: 087-123456', 'Example: 087-123456'),
       kind: t('Contoh: KP', 'Example: KP'),
       race: t('Contoh: MYS', 'Example: MYS'),
+      formDate: t('Contoh: 14/12/2026', 'Example: 14/12/2026'),
       dob: t('Contoh: 01/01/1990', 'Example: 01/01/1990'),
       start: t('Contoh: 01/01/2026', 'Example: 01/01/2026'),
       passFrom: t('Contoh: 01/01/2025', 'Example: 01/01/2025'),
@@ -747,7 +756,23 @@ function people() {
           t('Maklumat tambahan', 'Additional details'),
           F('signFax', t('Faks', 'Fax')),
         )
-      : '')
+      : '') +
+    title(t('Tarikh borang', 'Form date')) +
+    grid(
+      field(
+        m,
+        'formDate',
+        t('Tarikh perakuan / borang', 'Declaration / form date'),
+        null,
+        'date',
+      ),
+    ) +
+    note(
+      t(
+        'Tarikh ini dicetak pada ruangan Tarikh borang. Tandatangan dan cap masih dilengkapkan selepas cetak.',
+        'This date is printed in the form date field. Signatures and stamps are still completed after printing.',
+      ),
+    )
   )
 }
 function employee(w, i) {
@@ -758,17 +783,15 @@ function employee(w, i) {
     dom = w.type.startsWith('dom'),
     pa = w.type === 'foreign'
   return (
-    '<details class="employee" data-emp="' +
+    '<div class="employee" data-emp="' +
     w.uid +
-    '" ' +
-    (w.open ? 'open' : '') +
-    '><summary>' +
+    '"><div class="employee-head"><b>' +
     (i + 1) +
     '. <span>' +
     esc(w.name || t('Pekerja', 'Worker')) +
-    '</span> · ' +
+    '</span></b> · ' +
     types()[w.type] +
-    '</summary>' +
+    '</div>' +
     grid(
       W('type', t('Kategori pekerja', 'Employee type'), types()),
       W('name', t('Nama mengikut dokumen', 'Document name')),
@@ -849,7 +872,7 @@ function employee(w, i) {
           W('relation', t('Hubungan', 'Relationship')),
           pa ? W('kinEmail', t('E-mel waris', 'Email')) : '',
         ) +
-        detail(
+        block(
           t('Maklumat tambahan', 'Additional details'),
           W('home', t('Telefon rumah', 'Home phone')),
         )
@@ -881,7 +904,7 @@ function employee(w, i) {
       .join('') +
     '</div>' +
     (w.forms.some((f) => ['B2', 'S2'].includes(f))
-      ? detail(
+      ? block(
           t(
             'Butiran jadual dan tanda gaji manual',
             'Table details and manual salary marks',
@@ -910,7 +933,7 @@ function employee(w, i) {
       'Trash2',
       'danger',
     ) +
-    '</details>'
+    '</div>'
   )
 }
 const headers = [
@@ -1388,24 +1411,13 @@ function gotoStep(i) {
   draw()
   scrollTo(0, 0)
 }
-function appendWorker(data, open = false) {
+function appendWorker(data) {
   const w = {}
   for (const [k, v] of Object.entries(data))
     w[k] =
       typeof v === 'string' || typeof v === 'number' ? normalizeField(k, v) : v
-  workers.push({ ...w, uid: ++uid, open, forms: formsFor(w.type) })
+  workers.push({ ...w, uid: ++uid, forms: formsFor(w.type) })
 }
-root.addEventListener(
-  'toggle',
-  (ev) => {
-    const id = ev.target.dataset.emp
-    if (id) {
-      const w = workers.find((w) => w.uid == id)
-      if (w) w.open = ev.target.open
-    }
-  },
-  true,
-)
 function normalizeInput(k, v) {
   return k === 'reg' && m.method === 'kp' && /^[\d\s-]+$/.test(v)
     ? icFormat(v)
@@ -1436,7 +1448,7 @@ root.addEventListener('input', (ev) => {
   o[k] = value
   invalidate()
   if (k === 'name' && o !== m)
-    el.closest('details.employee').querySelector('summary span').textContent =
+    el.closest('.employee').querySelector('.employee-head span').textContent =
       o.name || t('Pekerja', 'Worker')
 })
 root.addEventListener('focusout', (ev) => {
@@ -1561,7 +1573,7 @@ root.addEventListener('click', async (ev) => {
   }
   if (act === 'add') {
     invalidate()
-    appendWorker({ type: m.type || 'local' }, true)
+    appendWorker({ type: m.type || 'local' })
   }
   if (
     act === 'del' &&
@@ -1597,7 +1609,7 @@ root.addEventListener('click', async (ev) => {
   draw()
   if (act === 'add')
     root
-      .querySelector('details[data-emp="' + uid + '"]')
+      .querySelector('[data-emp="' + uid + '"]')
       ?.scrollIntoView({ block: 'center' })
 })
 window.addEventListener('pagehide', () => {

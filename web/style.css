@@ -481,6 +481,22 @@ details {
 .employee summary {
   overflow-wrap: anywhere;
 }
+.employee-head {
+  font-weight: 600;
+  color: var(--blue);
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.field-block {
+  border-top: 1px solid var(--line);
+  margin: 15px 0;
+  padding-top: 15px;
+}
+.field-block h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--blue);
+}
 iframe {
   width: 100%;
   height: 70vh;
