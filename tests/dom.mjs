@@ -94,9 +94,11 @@ assert.equal(
   'Contoh: Maju Jaya Sdn. Bhd. atau Ali bin Abu',
 )
 assert.match($('#m-code').getAttribute('placeholder'), /^Contoh:/)
+assert.equal($('#m-sameName').hasAttribute('checked'), true)
+assert.equal($('#m-company'), null)
 assert(
   document.body.textContent.includes(
-    'Nama majikan (entiti) ialah pihak yang mendaftar',
+    'Masukkan nama majikan / perusahaan (entiti) sekali sahaja',
   ),
 )
 assert(document.body.textContent.includes('No. Kod Majikan / MyCoID'))

@@ -25,5 +25,8 @@
   "ic fits 12-slot DOM",
   "phone fits 11-slot B2",
   "phone gap field drops printed dash",
+  "entity name defaults to employer",
+  "different business name overrides",
+  "blank business name falls back",
   "phone flat field keeps dash"
 ]

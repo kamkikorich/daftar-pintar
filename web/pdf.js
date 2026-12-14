@@ -155,7 +155,7 @@ function suggest(m, workers) {
   return [...set]
 }
 function mapped(m, w = {}, f) {
-  const company = m.sameName ? m.employer : m.company,
+  const company = m.sameName ? m.employer : m.company || m.employer,
     id = m.reg
   const rep = {
     name: m.rep,
@@ -333,7 +333,9 @@ function mapped(m, w = {}, f) {
   }
 }
 function surPages(m, jobs, t) {
-  const company = strings(m.sameName ? m.employer : m.company)
+  const company = strings(
+    m.sameName ? m.employer : m.company || m.employer,
+  )
   const rep = { name: m.rep, id: m.repID, tel: m.repTel, job: m.job }
   const signer = m.sameSigner
     ? rep
@@ -555,7 +557,7 @@ function plan(m, workers, selected, t) {
     )
   if (
     selected.some((f) => ['B1', 'S1', 'B2', 'S2', 'PA'].includes(f)) &&
-    !(m.sameName ? m.employer : m.company)
+    !(m.sameName ? m.employer : m.company || m.employer)
   )
     warnings.add(t('Nama perusahaan kosong.', 'Business name is blank.'))
   if (selected.includes('DOM'))

@@ -108,7 +108,7 @@ function reset() {
 }
 function start(mode) {
   if (step < 0 && !m.mode) {
-    m = { mode, type: 'local' }
+    m = { mode, type: 'local', sameName: true }
     manual = false
   } else if (m.mode !== mode) {
     invalidate()
@@ -514,7 +514,13 @@ function employer() {
   const address = biz || id || dom
   return (
     grid(
-      F('employer', t('Nama majikan (entiti)', 'Employer name (entity)')),
+      F(
+        'employer',
+        t(
+          'Nama majikan / perusahaan (entiti)',
+          'Employer / business name (entity)',
+        ),
+      ),
       biz || id
         ? F(
             'reg',
@@ -581,8 +587,8 @@ function employer() {
         ) +
         note(
           t(
-            'Nama majikan (entiti) ialah pihak yang mendaftar dengan PERKESO (individu atau syarikat). Nama perusahaan ialah nama perniagaan/entiti, cth "Syarikat ABC Sdn Bhd". Bagi Sdn Bhd/Berhad, isi nama syarikat di Nama perusahaan. Tandakan kotak hanya jika nama perniagaan sama dengan nama majikan (lazimnya individu, tuanpunya tunggal atau majikan domestik). Ruangan "Nama majikan / wakil majikan" pada borang ialah penandatangan, diisi di langkah seterusnya.',
-            'Employer name (entity) is the party registering with PERKESO (individual or company). Business name is the business/entity name, e.g. "Syarikat ABC Sdn Bhd". For Sdn Bhd/Berhad, enter the company name as the business name. Tick the box only if the business name matches the employer name (typically individuals, sole proprietors or domestic employers). The "Employer name / representative" field on the form is the signatory, entered in the next step.',
+            'Masukkan nama majikan / perusahaan (entiti) sekali sahaja. Kotak "Nama perusahaan sama dengan nama majikan" ditanda secara lalai supaya anda tidak mengisi nama yang sama dua kali. Nyahtandakan kotak itu jika perniagaan menggunakan nama lain, kemudian isi Nama perusahaan (cth "Syarikat ABC Sdn Bhd"). Ruangan "Nama majikan / wakil majikan" pada borang ialah penandatangan, diisi di langkah seterusnya.',
+            'Enter the employer / business name (entity) once. The "Business name matches employer" box is checked by default so you do not enter the same name twice. Untick it if the business uses a different name, then fill in Business name (e.g. "Syarikat ABC Sdn Bhd"). The "Employer name / representative" field on the form is the signatory, entered in the next step.',
           ),
         )
       : '') +
