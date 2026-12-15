@@ -27,7 +27,15 @@ GO bersyarat untuk percubaan manusia lokal dengan data rekaan sahaja. HAT penuh 
 - Setiap medan teks mempunyai contoh placeholder. Nota menjelaskan nama majikan (entiti) berbanding nama perusahaan, dan bahawa "Nama majikan / wakil majikan" pada borang ialah penandatangan. Medan nama entiti diisi sekali: kotak "Nama perusahaan sama dengan nama majikan" ditanda secara lalai, dan nama perusahaan kosong menggunakan nama entiti. Amaran "Kod majikan / MyCoID kosong" serta medan kod bertanda bintang PA/DOM B1 tidak dikira hilang dalam mod majikan baharu.
 - Penyelidikan sumber rasmi PERKESO: `docs/PERKESO_EMPLOYER_CODE_RESEARCH.md`. Kod majikan ialah output pendaftaran, bukan medan pemohon pada Borang 1/SIP 1; Borang 2/SIP 2 menerima MyCoID sebagai alternatif. Label medan kod ialah "No. kod majikan / MyCoID".
 - Butiran pekerja dipaparkan terus tanpa `<details>` tersembunyi. Medan jenis kad, kod bangsa dan telefon rumah sentiasa kelihatan.
-- Tarikh borang (default hari ini, boleh ubah) dicetak pada B1/S1 B5, B2/S2 B2, PA D4, DOM D3, ID C5 dan Surat. Koordinat overlay berdasarkan analisis medan; tandatangan dan cap kekal manual.
+- Tarikh borang (default hari ini, boleh ubah) dicetak pada B1/S1 B5, B2/S2 B2, PA D4, DOM D3, ID C5 dan Surat. Koordinat overlay berdasarkan analisis medan; tandatangan dan cap kekal manual (kecuali pilihan tandatangan elektronik imej 15 Dis, lihat di bawah).
 - Ujian: `node tests/unit.mjs` 32 PASS; `node tests/dom.mjs` 18 PASS; `node tests/isolate.mjs` PASS. `tests/e2e.cjs` tidak dijalankan kerana Playwright/Chromium tiada. `tests/slots.py` dan `tests/pdf.py` tidak dijalankan kerana PDF sumber asal tiada dalam clone ini.
 - `Daftar-Pintar.html` dibina semula daripada objek templat tersemat dan sumber web semasa kerana `build.py` memerlukan PDF asal serta Pillow yang tiada. Hash direkodkan dalam `artifacts/web/app.sha256`.
 - Status gate tidak berubah: FAIL / NO-GO.
+
+## Kemas kini 15 Disember 2026 · tandatangan elektronik (imej)
+
+- Pilihan "Tandatangan elektronik (pilihan)" dalam langkah wakil: aktifkan kotak, pilih kaedah lukis/taip/muat naik, kemudian jana PDF seperti biasa. Semua borang dipilih termasuk Surat menerima imej; B2/S2 setiap halaman.
+- Templat rasmi: imej ditambah sebagai aliran kandungan keempat + XObject `/Sig`; tiga aliran asal kekal byte-identik. Surat menambah jarak 19 pt (blok pengesahan) dan 16 pt (baris "Dilakar oleh") hanya apabila tandatangan aktif.
+- Laluan tanpa tandatangan disemak byte-identik dengan `Daftar-Pintar.html` HEAD untuk 7 borang dan Surat. Tiada perubahan pada `locked.json`, `original.sha256`, `controls.sha256`, `web/layout.json` atau `build.py`.
+- Ujian: unit 36 PASS, DOM 19 PASS, isolate PASS, signature 15 PASS (struktur + piksel 300 DPI), e2e desktop/mobile PASS, slots 9924 PASS, xlsx PASS. `run.sh` gagal dalam persekitaran ini pada `verify.py` ("missing or clipped") dan `tests/pdf.py` pada zon terlindung `B5` (tindihan tarikh sedia ada); kegagalan ini tidak melibatkan kod tandatangan dan baseline tidak diubah.
+- Hash binaan baharu direkodkan dalam `artifacts/web/app.sha256`. Status penerimaan PERKESO bagi tandatangan imej: NOT VERIFIED. Gate kekal FAIL / NO-GO.

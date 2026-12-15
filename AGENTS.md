@@ -4,6 +4,8 @@ Pembangunan dan HAT tempatan dengan data sintetik dibenarkan. Arahan ini menggan
 
 Baca HANDOVER, RELEASE_GATE dan IMPLEMENTATION_REPORT. Bina melalui python build.py, semak templat dan jalankan ujian dalam README. Jangan melonggarkan verifier atau mengemas kini baseline untuk mengejar PASS. Kecacatan sumber tidak menyekat pembangunan lokal. Jangan menggabungkan kategori majikan dengan kategori pekerja.
 
+15 Disember 2026: pemilik membenarkan pilihan tandatangan elektronik imej pada draf PDF tempatan (lukis, taip atau muat naik). Pelaksanaan hanya menambah aliran kandungan/XObject baharu; aliran asal dan templat tidak diubah. Penggunaan rasmi, tandatangan digital bertauliah dan penerimaan PERKESO kekal NOT VERIFIED / NO-GO. Lihat docs/DIGITAL_SIGNATURE.md.
+
 ---
 
 # Daftar Pintar PERKESO

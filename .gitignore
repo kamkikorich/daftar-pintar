@@ -25,6 +25,8 @@ artifacts/web/*.xlsx
 artifacts/web/*.log
 artifacts/web/expected.json
 artifacts/web/phase1-fields.csv
+artifacts/web/signature/
+artifacts/web/browser/
 
 # Persediaan agent/harness setempat
 .aws/

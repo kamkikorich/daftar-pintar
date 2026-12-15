@@ -24,3 +24,7 @@ Tujuh contoh satu halaman × dua enjin × 300 dan 600 DPI menghasilkan 28 perban
 ## Belum selesai
 
 Ikut README untuk menjalankan tests/e2e.cjs di komputer tempatan yang membenarkan Chromium. Ujian menyediakan dua viewport, memeriksa fail yang dimuat turun dan memerhati permintaan rangkaian. Hanya selepas berjaya, gunakan tests/pdf.py desktop dan tests/pdf.py mobile untuk pengesahan visual fail muat turun. Rujuk PRINT_ACCEPTANCE_TEST.md bagi cetakan.
+
+## Kemas kini 15 Disember 2026
+
+tests/e2e.cjs berjaya dijalankan pada Chromium Playwright 1.66 untuk desktop 1440×900 dan mobile 390×844. Dalam persekitaran ini Chromium memuat turun PDF iframe secara automatik, jadi pembantu `save` menapis peristiwa muat turun mengikut nama fail yang diminta sebelum membandingkan bait; assert kandungan tidak dilonggarkan. Aliran baharu tandatangan elektronik diuji: taip nama + jana, lukis pada kanvas, jana PDF, ZIP dua fail dan tiada rangkaian atau storan. Ujian `verify.py`/`tests/pdf.py` masih gagal pada isu sedia ada (glyph clipping dan protected zone B5) seperti dicatat dalam RELEASE_GATE.

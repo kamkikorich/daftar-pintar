@@ -18,6 +18,8 @@ python tests/xlsx.py
 node tests/unit.mjs
 node tests/isolate.mjs
 node tests/dom.mjs
+node tests/signature.mjs
+python tests/signature.py
 python tests/slots.py
 python tests/pdf.py
 ```

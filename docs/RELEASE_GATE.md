@@ -5,6 +5,7 @@ Dimensi | Status | Bukti dan batasan
 Source Template Integrity | PASS | SHA-256 7/7 terhadap salinan tempatan, bukan pengesahan versi pelayan
 Source Template Visual Quality | FAIL | B1-001 dan S1-001 terbuka; S1-002 dicatat 13 Dis (label A8.1 satu baris atas kotak, reka bentuk asal)
 Generated Output Fidelity | PASS | 64 perbandingan dua enjin untuk sampel JS simulasi. Muat turun browser NOT VERIFIED
+Tandatangan elektronik (imej) | NOT VERIFIED | 15 lulusan struktur/piksel (7 borang + Surat), unit/DOM/e2e lulus. Penerimaan PERKESO dan tandatangan sebenar belum disahkan. Lihat docs/DIGITAL_SIGNATURE.md
 Data Mapping Accuracy | NOT VERIFIED | Ujian sampel lulus. Semakan bebas semua cabang dan data sebenar belum dibuat
 Registration Rules Accuracy | NOT VERIFIED | Pilihan manual serta amaran, belum disahkan pemilik
 Physical Print Acceptance | NOT VERIFIED | Tiada cetakan fizikal
@@ -13,6 +14,8 @@ Production Release Readiness | FAIL | NO-GO, tiada kelulusan penerbit, HAT atau 
 Mandat baharu membenarkan pembangunan lokal dan percubaan awal HAT sintetik dengan syarat. Bukan kelulusan operasi. Keputusan terdahulu dan exit 2 dikekalkan. Jangan ubah kod keluar untuk meluluskan produksi.
 
 Nota enjin janaan (13 Disember 2026): dokumen "Surat" (surat pengesahan + halaman peta lakaran) ditambah untuk urusan majikan baharu. Dokumen ini dijana terus oleh aplikasi — bukan templat PERKESO, tiada hash sumber, tiada baris FIELD_VALIDATION_MATRIX, tidak diproses verify.py/gate.py — dan ditanda DRAF pada setiap halaman. Pakej ZIP menjadi 8 fail (uji unit 14 PASS, DOM 17 PASS termasuk kiraan baharu, isolate PASS, xlsx PASS, run.sh exit 2 yang diketahui iaitu B1-001). Output visual Surat disemak pada 100 DPI (artifacts/web/Surat.pdf): susun atur, kotak semak dan bingkai peta selari. Kedudukan gate tiada perubahan: kekal FAIL/NO-GO.
+
+Nota tandatangan elektronik (15 Disember 2026): pilihan imej tandatangan ditambah dalam langkah wakil (lukis/taip/muat naik). Laluan tanpa tandatangan kekal byte-identik dengan HEAD untuk 7 borang dan Surat. Ujian `tests/signature.mjs` + `tests/signature.py` 15 PASS (struktur, XObject, pusat kotak, piksel hanya dalam kotak 300 DPI); unit 36, DOM 19, e2e desktop/mobile lulus. Dalam persekitaran ini `run.sh` berhenti pada `verify.py` ("missing or clipped" glif kurungan) dan `tests/pdf.py` pada `protected zone B5` (tindihan tarikh sedia ada). Kedua-duanya melibatkan laluan tanpa tandatangan, tidak membaca kod tandatangan dan bukan regresi ciri ini; baseline, `locked.json` dan `original.sha256` tidak diubah. Penerimaan PERKESO bagi tandatangan imej kekal NOT VERIFIED dan pelepasan kekal NO-GO.
 
 ---
 

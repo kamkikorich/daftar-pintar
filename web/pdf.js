@@ -157,6 +157,28 @@ const dateSlots = (x, y) => {
   }
   return out
 }
+/* Kotak tandatangan dalam pt paparan (bukan skala 800 manualDate), diukur
+   daripada templat tersemat: ruang kosong di atas garisan tandatangan. */
+const sigBox = {
+  B1: { x: 89.1, y: 576.5, w: 133.2, h: 24.5 },
+  S1: { x: 88.9, y: 602.5, w: 132.7, h: 24.5 },
+  B2: { x: 84.4, y: 466, w: 137.8, h: 17.5 },
+  S2: { x: 84.4, y: 466, w: 137, h: 17.5 },
+  ID: { x: 55.5, y: 566, w: 115.7, h: 24 },
+  PA: { x: 255.2, y: 686.5, w: 244.4, h: 12.5 },
+  DOM: { x: 242.3, y: 710, w: 182, h: 12.5 },
+}
+const sigRect = (f) => ({ ...sigBox[f], rot: ['B2', 'S2'].includes(f) ? 90 : 0 })
+const fitSignature = (iw, ih, r) => {
+  const s = Math.min((r.w * 0.92) / iw, (r.h * 0.92) / ih)
+  const w = iw * s,
+    h = ih * s
+  return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }
+}
+const sigMatrix = (r, rot) =>
+  rot
+    ? [0, r.w, -r.h, 0, r.y + r.h, r.x]
+    : [r.w, 0, 0, r.h, r.x, 792 - (r.y + r.h)]
 function suggest(m, workers) {
   const set = new Set(
     m.mode === 'portal' ? ['ID'] : m.mode === 'new' ? ['B1'] : [],
@@ -385,6 +407,16 @@ function surPages(m, jobs, t) {
   const T = (x, y, s, sz = 9, b = 0, c = 0) => ['T', x, y, sz, b, c, s]
   const B = (x, y, w, h, c = 0, wdt = 1) => ['B', x, y, w, h, c, wdt]
   const L = (x1, y1, x2, y2, c = 0) => ['L', x1, y1, x2, y2, c]
+  const sigSlot = (line, x, y, sz = 9) => {
+    const key = line.includes('Tandatangan') ? 'Tandatangan' : 'Signature'
+    const i = line.indexOf(key)
+    if (i < 0) return null
+    const m2 = /^[^_]*?(_+)/.exec(line.slice(i + key.length))
+    if (!m2) return null
+    const ch = 0.6 * sz
+    const start = x + (i + key.length + m2[0].length - m2[1].length) * ch
+    return ['I', start, y - 13, m2[1].length * ch, 12]
+  }
   const ctr = (s, sz) => (612 - s.length * 0.6 * sz) / 2
   const wrap = (s, n = 92) => {
     const words = strings(s).split(/\s+/).filter(Boolean)
@@ -505,17 +537,14 @@ function surPages(m, jobs, t) {
   }
   y += 6
   p1.push(T(54, y, t('PENGESAHAN PENYEDIA', 'PREPARER DECLARATION'), 10, 1))
-  y += 15
-  p1.push(
-    T(
-      60,
-      y,
-      t(
-        'Tandatangan: ______________________________    Tarikh: ',
-        'Signature: ______________________________    Date: ',
-      ) + surDate,
-    ),
-  )
+  y += m.esig ? 34 : 15
+  const decl =
+    t(
+      'Tandatangan: ______________________________    Tarikh: ',
+      'Signature: ______________________________    Date: ',
+    ) + surDate
+  p1.push(T(60, y, decl))
+  p1.push(sigSlot(decl, 60, y))
   y += 14
   p1.push(T(60, y, t('Nama: ', 'Name: ') + val(signer.name)))
   y += 13
@@ -557,12 +586,16 @@ function surPages(m, jobs, t) {
   p2.push(L(504, 188, 499, 196))
   p2.push(L(504, 188, 509, 196))
   let y3 = 584
-  for (const line of [
+  for (const [i, line] of [
     t('Jalan utama berdekatan : ________________________________________________', 'Nearest main road       : ________________________________________________'),
     t('Mercu tanda            : ________________________________________________', 'Landmark                : ________________________________________________'),
     t('Dilakar oleh           : ____________________  Tandatangan: ________________', 'Drawn by                : ____________________  Signature: ________________'),
-  ])
-    p2.push(T(54, y3, line)), (y3 += 14)
+  ].entries()) {
+    if (i === 2 && m.esig) y3 += 16
+    p2.push(T(54, y3, line))
+    p2.push(sigSlot(line, 54, y3))
+    y3 += 14
+  }
   const nota3 = t(
     'Bingkai sengaja dikosongkan untuk lakaran tangan. Peta ini lampiran manual, bukan lakaran berskala.',
     'The frame is intentionally blank for a hand sketch. This map is a manual attachment, not a scale drawing.',
@@ -833,11 +866,16 @@ function plan(m, workers, selected, t) {
     jobs.push({ f: 'Surat', pages: surPages(m, jobs, t) })
   return { jobs, warnings: [...warnings], errors }
 }
-async function makeSurPDF(pages) {
+async function makeSurPDF(pages, sig) {
   const { PDFDocument, StandardFonts, rgb } = PDFLib
   const doc = await PDFDocument.create({ updateMetadata: false })
   const mono = await doc.embedFont(StandardFonts.Courier)
   const bold = await doc.embedFont(StandardFonts.CourierBold)
+  const img = sig
+    ? sig.kind === 'jpg'
+      ? await doc.embedJpg(sig.bytes)
+      : await doc.embedPng(sig.bytes)
+    : null
   const colors = [
     rgb(0, 0, 0),
     rgb(0.45, 0.45, 0.45),
@@ -846,7 +884,18 @@ async function makeSurPDF(pages) {
   for (const ops of pages) {
     const page = doc.addPage([612, 792])
     for (const op of ops) {
-      if (op[0] === 'T') {
+      if (!op) continue
+      if (op[0] === 'I') {
+        if (!img) continue
+        const [, x, y, w, h] = op
+        const fit = fitSignature(img.width, img.height, { x, y, w, h })
+        page.drawImage(img, {
+          x: fit.x,
+          y: 792 - fit.y - fit.h,
+          width: fit.w,
+          height: fit.h,
+        })
+      } else if (op[0] === 'T') {
         const [, x, y, sz, b, c, s] = op
         page.drawText(s, {
           x,
@@ -876,11 +925,19 @@ async function makeSurPDF(pages) {
       }
     }
   }
+  if (sig) markSigned(doc, sig)
   return doc.save({ useObjectStreams: false, addDefaultPage: false })
 }
-async function makePDF({ f, pages }) {
-  if (f === 'Surat') return makeSurPDF(pages)
-  const { PDFDocument, PDFName: N, PDFArray } = PDFLib
+function markSigned(doc, sig) {
+  const at = sig.at || new Date().toISOString()
+  doc.setSubject(
+    'Tandatangan elektronik (imej): ' + (sig.name || '-') + ' · ' + at,
+  )
+  doc.setKeywords(['tandatangan-elektronik', 'draf-tempatan'])
+}
+async function makePDF({ f, pages }, sig) {
+  if (f === 'Surat') return makeSurPDF(pages, sig)
+  const { PDFDocument, PDFName: N, PDFArray, PDFDict } = PDFLib
   const raw = Uint8Array.from(atob(templates[f].pdf), (x) => x.charCodeAt(0))
   const hash = Array.from(
     new Uint8Array(await crypto.subtle.digest('SHA-256', raw)),
@@ -898,6 +955,12 @@ async function makePDF({ f, pages }) {
         Encoding: 'WinAnsiEncoding',
       }),
     )
+  const img = sig
+    ? sig.kind === 'jpg'
+      ? await doc.embedJpg(sig.bytes)
+      : await doc.embedPng(sig.bytes)
+    : null
+  const rect = sig ? sigRect(f) : null
   for (const marks of pages) {
     const [page] = await doc.copyPages(input, [0])
     doc.addPage(page)
@@ -921,15 +984,28 @@ async function makePDF({ f, pages }) {
         ch.charCodeAt(0).toString(16).toUpperCase() +
         '> Tj ET\n'
     }
-    node.set(
-      N.of('Contents'),
-      ctx.obj([
-        ctx.register(ctx.stream('q\n')),
-        orig,
-        ctx.register(ctx.stream(s + 'Q')),
-      ]),
-    )
+    const streams = [
+      ctx.register(ctx.stream('q\n')),
+      orig,
+      ctx.register(ctx.stream(s + 'Q')),
+    ]
+    if (img) {
+      const fit = fitSignature(img.width, img.height, rect)
+      const mat = sigMatrix(fit, rect.rot)
+        .map((v) => v.toFixed(4))
+        .join(' ')
+      const res = node.Resources()
+      let xo = res.lookup(N.of('XObject'))
+      if (!(xo instanceof PDFDict)) {
+        xo = ctx.obj({})
+        res.set(N.of('XObject'), xo)
+      }
+      xo.set(N.of('Sig'), img.ref)
+      streams.push(ctx.register(ctx.stream('q 0 g ' + mat + ' cm /Sig Do Q\n')))
+    }
+    node.set(N.of('Contents'), ctx.obj(streams))
   }
+  if (sig) markSigned(doc, sig)
   return doc.save({
     useObjectStreams: false,
     addDefaultPage: false,

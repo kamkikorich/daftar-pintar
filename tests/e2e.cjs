@@ -99,16 +99,21 @@ async function run() {
       await press('next')
       await view('-review')
       await press('generate')
-      const save = async (selector) => {
+      const save = async (selector, filename) => {
         const [dl] = await Promise.all([
-          page.waitForEvent('download'),
+          page.waitForEvent(
+            'download',
+            (d) => !filename || d.suggestedFilename() === filename,
+          ),
           page.locator(selector).click(),
         ])
         const dst = directory + '/' + name + '-' + dl.suggestedFilename()
         await dl.saveAs(dst)
         return fs.readFileSync(dst)
       }
-      const zip = await JSZip.loadAsync(await save('[data-act=zip]'))
+      const zip = await JSZip.loadAsync(
+        await save('[data-act=zip]', 'Daftar-Pintar.zip'),
+      )
       assert.equal(Object.keys(zip.files).length, 8)
       for (let i = 0; i < 8; i++) {
         await press('view-' + i)
@@ -118,7 +123,7 @@ async function run() {
         )
         const file = await page.getAttribute('#download', 'download')
         assert.deepEqual(
-          await save('#download'),
+          await save('#download', file),
           await zip.file(file).async('nodebuffer'),
         )
       }
@@ -126,7 +131,7 @@ async function run() {
       await page.fill('#m-employer', 'UJIAN BARU')
       for (let i = 0; i < 3; i++) await press('next')
       await press('generate')
-      const revised = await JSZip.loadAsync(await save('[data-act=zip]'))
+      const revised = await JSZip.loadAsync(await save('[data-act=zip]', 'Daftar-Pintar.zip'))
       assert.notDeepEqual(
         await revised.file('B1.pdf').async('nodebuffer'),
         await zip.file('B1.pdf').async('nodebuffer'),
@@ -145,7 +150,7 @@ async function run() {
         assert.equal(await page.locator('.employee').count(), n)
         await press('next')
         await press('generate')
-        const z = await JSZip.loadAsync(await save('[data-act=zip]'))
+        const z = await JSZip.loadAsync(await save('[data-act=zip]', 'Daftar-Pintar.zip'))
         for (const f of ['B2', 'S2'])
           fs.writeFileSync(
             directory + '/' + name + '-' + f + '-' + n + '.pdf',
@@ -153,6 +158,41 @@ async function run() {
           )
         await page.locator('[data-act=reset]').first().click()
       }
+      await press('start-worker')
+      for (let j = 0; j < 2; j++) await press('next')
+      await page.check('#m-esig')
+      await page.selectOption('#m-esigMode', 'type')
+      await page.fill('#m-esigName', 'WAKIL UJIAN')
+      await press('sigtype')
+      assert.equal(await page.locator('.sig-preview').count(), 1)
+      await page.selectOption('#m-esigMode', 'draw')
+      const pad = page.locator('#sigpad')
+      const box = await pad.boundingBox()
+      await page.mouse.move(box.x + 40, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width / 2, box.y + 30, { steps: 6 })
+      await page.mouse.move(box.x + box.width - 40, box.y + box.height / 2, {
+        steps: 6,
+      })
+      await page.mouse.up()
+      assert.equal(await page.locator('.sig-preview').count(), 1)
+      await view('-signature')
+      await press('next')
+      await page.setInputFiles('#excel', 'artifacts/web/Pekerja-1.xlsx')
+      await page.locator('[data-act=accept]').waitFor()
+      await press('accept')
+      await press('next')
+      await press('generate')
+      await page.locator('#download').waitFor()
+      const sigZip = await JSZip.loadAsync(await save('[data-act=zip]', 'Daftar-Pintar.zip'))
+      const sigFiles = Object.keys(sigZip.files)
+      assert.equal(sigFiles.length, 2)
+      for (const f of sigFiles)
+        assert.match(
+          (await sigZip.file(f).async('nodebuffer')).toString('latin1'),
+          /\/Subtype\s*\/Image/,
+        )
+      await page.locator('[data-act=reset]').first().click()
       assert.deepEqual(requests, [])
       assert.deepEqual(errors, [])
       assert.equal(

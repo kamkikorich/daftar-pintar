@@ -497,6 +497,30 @@ details {
   font-size: 14px;
   color: var(--blue);
 }
+.sigpad {
+  width: 100%;
+  height: 180px;
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.sig-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.sig-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 90px;
+  margin-top: 8px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
 iframe {
   width: 100%;
   height: 70vh;
@@ -815,6 +839,28 @@ const dateSlots = (x, y) => {
   }
   return out
 }
+/* Kotak tandatangan dalam pt paparan (bukan skala 800 manualDate), diukur
+   daripada templat tersemat: ruang kosong di atas garisan tandatangan. */
+const sigBox = {
+  B1: { x: 89.1, y: 576.5, w: 133.2, h: 24.5 },
+  S1: { x: 88.9, y: 602.5, w: 132.7, h: 24.5 },
+  B2: { x: 84.4, y: 466, w: 137.8, h: 17.5 },
+  S2: { x: 84.4, y: 466, w: 137, h: 17.5 },
+  ID: { x: 55.5, y: 566, w: 115.7, h: 24 },
+  PA: { x: 255.2, y: 686.5, w: 244.4, h: 12.5 },
+  DOM: { x: 242.3, y: 710, w: 182, h: 12.5 },
+}
+const sigRect = (f) => ({ ...sigBox[f], rot: ['B2', 'S2'].includes(f) ? 90 : 0 })
+const fitSignature = (iw, ih, r) => {
+  const s = Math.min((r.w * 0.92) / iw, (r.h * 0.92) / ih)
+  const w = iw * s,
+    h = ih * s
+  return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }
+}
+const sigMatrix = (r, rot) =>
+  rot
+    ? [0, r.w, -r.h, 0, r.y + r.h, r.x]
+    : [r.w, 0, 0, r.h, r.x, 792 - (r.y + r.h)]
 function suggest(m, workers) {
   const set = new Set(
     m.mode === 'portal' ? ['ID'] : m.mode === 'new' ? ['B1'] : [],
@@ -1043,6 +1089,16 @@ function surPages(m, jobs, t) {
   const T = (x, y, s, sz = 9, b = 0, c = 0) => ['T', x, y, sz, b, c, s]
   const B = (x, y, w, h, c = 0, wdt = 1) => ['B', x, y, w, h, c, wdt]
   const L = (x1, y1, x2, y2, c = 0) => ['L', x1, y1, x2, y2, c]
+  const sigSlot = (line, x, y, sz = 9) => {
+    const key = line.includes('Tandatangan') ? 'Tandatangan' : 'Signature'
+    const i = line.indexOf(key)
+    if (i < 0) return null
+    const m2 = /^[^_]*?(_+)/.exec(line.slice(i + key.length))
+    if (!m2) return null
+    const ch = 0.6 * sz
+    const start = x + (i + key.length + m2[0].length - m2[1].length) * ch
+    return ['I', start, y - 13, m2[1].length * ch, 12]
+  }
   const ctr = (s, sz) => (612 - s.length * 0.6 * sz) / 2
   const wrap = (s, n = 92) => {
     const words = strings(s).split(/\s+/).filter(Boolean)
@@ -1163,17 +1219,14 @@ function surPages(m, jobs, t) {
   }
   y += 6
   p1.push(T(54, y, t('PENGESAHAN PENYEDIA', 'PREPARER DECLARATION'), 10, 1))
-  y += 15
-  p1.push(
-    T(
-      60,
-      y,
-      t(
-        'Tandatangan: ______________________________    Tarikh: ',
-        'Signature: ______________________________    Date: ',
-      ) + surDate,
-    ),
-  )
+  y += m.esig ? 34 : 15
+  const decl =
+    t(
+      'Tandatangan: ______________________________    Tarikh: ',
+      'Signature: ______________________________    Date: ',
+    ) + surDate
+  p1.push(T(60, y, decl))
+  p1.push(sigSlot(decl, 60, y))
   y += 14
   p1.push(T(60, y, t('Nama: ', 'Name: ') + val(signer.name)))
   y += 13
@@ -1215,12 +1268,16 @@ function surPages(m, jobs, t) {
   p2.push(L(504, 188, 499, 196))
   p2.push(L(504, 188, 509, 196))
   let y3 = 584
-  for (const line of [
+  for (const [i, line] of [
     t('Jalan utama berdekatan : ________________________________________________', 'Nearest main road       : ________________________________________________'),
     t('Mercu tanda            : ________________________________________________', 'Landmark                : ________________________________________________'),
     t('Dilakar oleh           : ____________________  Tandatangan: ________________', 'Drawn by                : ____________________  Signature: ________________'),
-  ])
-    p2.push(T(54, y3, line)), (y3 += 14)
+  ].entries()) {
+    if (i === 2 && m.esig) y3 += 16
+    p2.push(T(54, y3, line))
+    p2.push(sigSlot(line, 54, y3))
+    y3 += 14
+  }
   const nota3 = t(
     'Bingkai sengaja dikosongkan untuk lakaran tangan. Peta ini lampiran manual, bukan lakaran berskala.',
     'The frame is intentionally blank for a hand sketch. This map is a manual attachment, not a scale drawing.',
@@ -1491,11 +1548,16 @@ function plan(m, workers, selected, t) {
     jobs.push({ f: 'Surat', pages: surPages(m, jobs, t) })
   return { jobs, warnings: [...warnings], errors }
 }
-async function makeSurPDF(pages) {
+async function makeSurPDF(pages, sig) {
   const { PDFDocument, StandardFonts, rgb } = PDFLib
   const doc = await PDFDocument.create({ updateMetadata: false })
   const mono = await doc.embedFont(StandardFonts.Courier)
   const bold = await doc.embedFont(StandardFonts.CourierBold)
+  const img = sig
+    ? sig.kind === 'jpg'
+      ? await doc.embedJpg(sig.bytes)
+      : await doc.embedPng(sig.bytes)
+    : null
   const colors = [
     rgb(0, 0, 0),
     rgb(0.45, 0.45, 0.45),
@@ -1504,7 +1566,18 @@ async function makeSurPDF(pages) {
   for (const ops of pages) {
     const page = doc.addPage([612, 792])
     for (const op of ops) {
-      if (op[0] === 'T') {
+      if (!op) continue
+      if (op[0] === 'I') {
+        if (!img) continue
+        const [, x, y, w, h] = op
+        const fit = fitSignature(img.width, img.height, { x, y, w, h })
+        page.drawImage(img, {
+          x: fit.x,
+          y: 792 - fit.y - fit.h,
+          width: fit.w,
+          height: fit.h,
+        })
+      } else if (op[0] === 'T') {
         const [, x, y, sz, b, c, s] = op
         page.drawText(s, {
           x,
@@ -1534,11 +1607,19 @@ async function makeSurPDF(pages) {
       }
     }
   }
+  if (sig) markSigned(doc, sig)
   return doc.save({ useObjectStreams: false, addDefaultPage: false })
 }
-async function makePDF({ f, pages }) {
-  if (f === 'Surat') return makeSurPDF(pages)
-  const { PDFDocument, PDFName: N, PDFArray } = PDFLib
+function markSigned(doc, sig) {
+  const at = sig.at || new Date().toISOString()
+  doc.setSubject(
+    'Tandatangan elektronik (imej): ' + (sig.name || '-') + ' · ' + at,
+  )
+  doc.setKeywords(['tandatangan-elektronik', 'draf-tempatan'])
+}
+async function makePDF({ f, pages }, sig) {
+  if (f === 'Surat') return makeSurPDF(pages, sig)
+  const { PDFDocument, PDFName: N, PDFArray, PDFDict } = PDFLib
   const raw = Uint8Array.from(atob(templates[f].pdf), (x) => x.charCodeAt(0))
   const hash = Array.from(
     new Uint8Array(await crypto.subtle.digest('SHA-256', raw)),
@@ -1556,6 +1637,12 @@ async function makePDF({ f, pages }) {
         Encoding: 'WinAnsiEncoding',
       }),
     )
+  const img = sig
+    ? sig.kind === 'jpg'
+      ? await doc.embedJpg(sig.bytes)
+      : await doc.embedPng(sig.bytes)
+    : null
+  const rect = sig ? sigRect(f) : null
   for (const marks of pages) {
     const [page] = await doc.copyPages(input, [0])
     doc.addPage(page)
@@ -1579,15 +1666,28 @@ async function makePDF({ f, pages }) {
         ch.charCodeAt(0).toString(16).toUpperCase() +
         '> Tj ET\n'
     }
-    node.set(
-      N.of('Contents'),
-      ctx.obj([
-        ctx.register(ctx.stream('q\n')),
-        orig,
-        ctx.register(ctx.stream(s + 'Q')),
-      ]),
-    )
+    const streams = [
+      ctx.register(ctx.stream('q\n')),
+      orig,
+      ctx.register(ctx.stream(s + 'Q')),
+    ]
+    if (img) {
+      const fit = fitSignature(img.width, img.height, rect)
+      const mat = sigMatrix(fit, rect.rot)
+        .map((v) => v.toFixed(4))
+        .join(' ')
+      const res = node.Resources()
+      let xo = res.lookup(N.of('XObject'))
+      if (!(xo instanceof PDFDict)) {
+        xo = ctx.obj({})
+        res.set(N.of('XObject'), xo)
+      }
+      xo.set(N.of('Sig'), img.ref)
+      streams.push(ctx.register(ctx.stream('q 0 g ' + mat + ' cm /Sig Do Q\n')))
+    }
+    node.set(N.of('Contents'), ctx.obj(streams))
   }
+  if (sig) markSigned(doc, sig)
   return doc.save({
     useObjectStreams: false,
     addDefaultPage: false,
@@ -1713,7 +1813,13 @@ function reset() {
 }
 function start(mode) {
   if (step < 0 && !m.mode) {
-    m = { mode, type: 'local', sameName: true, formDate: todayISO() }
+    m = {
+      mode,
+      type: 'local',
+      sameName: true,
+      formDate: todayISO(),
+      esigMode: 'draw',
+    }
     manual = false
   } else if (m.mode !== mode) {
     invalidate()
@@ -2369,8 +2475,204 @@ function people() {
         'Tarikh ini dicetak pada ruangan Tarikh borang. Tandatangan dan cap masih dilengkapkan selepas cetak.',
         'This date is printed in the form date field. Signatures and stamps are still completed after printing.',
       ),
+    ) +
+    title(t('Tandatangan elektronik (pilihan)', 'Electronic signature (optional)')) +
+    check(
+      m,
+      'esig',
+      t(
+        'Sertakan tandatangan elektronik pada PDF',
+        'Embed an electronic signature in the PDF',
+      ),
+    ) +
+    (m.esig
+      ? '<details open><summary>' +
+        t('Tetapan tandatangan', 'Signature settings') +
+        '</summary>' +
+        grid(
+          field(
+            m,
+            'esigMode',
+            t('Kaedah', 'Method'),
+            {
+              draw: t('Lukis pada kanvas', 'Draw on canvas'),
+              type: t('Taip nama', 'Type name'),
+              upload: t('Muat naik imej', 'Upload image'),
+            },
+            'select',
+          ),
+        ) +
+        sigSurface() +
+        '</details>'
+      : '') +
+    note(
+      t(
+        'Tandatangan elektronik imej untuk draf tempatan. Penerimaan PERKESO belum disahkan dan tandatangan ini bukan tandatangan digital bertauliah. Gunakan tandatangan sintetik dalam ujian.',
+        'Image electronic signature for local drafts. PERKESO acceptance is unverified and this is not a certified digital signature. Use a synthetic signature in tests.',
+      ),
     )
   )
+}
+function sigSurface() {
+  const mode = m.esigMode || 'draw'
+  if (mode === 'type')
+    return (
+      grid(
+        F('esigName', t('Nama untuk tandatangan', 'Name for signature')),
+        btn(
+          'sigtype',
+          t('Jana tandatangan', 'Generate signature'),
+          'PenLine',
+        ),
+      ) + sigPreview()
+    )
+  if (mode === 'upload')
+    return (
+      grid(
+        '<label>' +
+          t('Fail imej PNG/JPG', 'PNG/JPG image file') +
+          '<input type="file" id="sigfile" accept="image/png,image/jpeg"></label>',
+      ) + sigPreview()
+    )
+  return (
+    '<canvas id="sigpad" class="sigpad" width="900" height="240" aria-label="' +
+    t('Kanvas tandatangan', 'Signature canvas') +
+    '"></canvas>' +
+    '<div class="sig-tools">' +
+    btn('sigclear', t('Kosongkan', 'Clear'), 'RotateCcw') +
+    '</div>' +
+    sigPreview()
+  )
+}
+function sigPreview() {
+  return m.esigData
+    ? '<img class="sig-preview" alt="' +
+        t('Pratonton tandatangan', 'Signature preview') +
+        '" src="' +
+        esc(m.esigData) +
+        '">'
+    : ''
+}
+function trimCanvas(c) {
+  const x = c.getContext && c.getContext('2d')
+  if (!x) return ''
+  const w = c.width,
+    h = c.height
+  const d = x.getImageData(0, 0, w, h).data
+  let minX = w,
+    minY = h,
+    maxX = -1,
+    maxY = -1
+  for (let y = 0; y < h; y++)
+    for (let i = 0; i < w; i++)
+      if (d[(y * w + i) * 4 + 3] > 8) {
+        if (i < minX) minX = i
+        if (i > maxX) maxX = i
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+      }
+  if (maxX < 0) return ''
+  const pad = 6
+  minX = Math.max(0, minX - pad)
+  minY = Math.max(0, minY - pad)
+  maxX = Math.min(w - 1, maxX + pad)
+  maxY = Math.min(h - 1, maxY + pad)
+  const o = document.createElement('canvas')
+  o.width = maxX - minX + 1
+  o.height = maxY - minY + 1
+  o.getContext('2d').drawImage(c, minX, minY, o.width, o.height, 0, 0, o.width, o.height)
+  return o.toDataURL('image/png')
+}
+function typedSignature(name) {
+  const c = document.createElement('canvas')
+  if (!c.getContext) return ''
+  c.width = 900
+  c.height = 240
+  const x = c.getContext('2d')
+  x.fillStyle = '#111'
+  x.textAlign = 'center'
+  x.textBaseline = 'middle'
+  x.font =
+    'italic 700 120px "Segoe Script","Brush Script MT","URW Chancery L",cursive'
+  x.fillText(String(name || ''), 450, 120)
+  return trimCanvas(c)
+}
+async function trimSignatureURL(url) {
+  if (typeof Image === 'undefined') return url
+  const c = document.createElement('canvas')
+  if (!c.getContext) return url
+  return new Promise((resolve) => {
+    const im = new Image()
+    im.onload = () => {
+      if (im.width * im.height > 25000000) {
+        resolve('')
+        return
+      }
+      const s = Math.min(1, 1600 / Math.max(im.width, im.height))
+      c.width = Math.max(1, Math.round(im.width * s))
+      c.height = Math.max(1, Math.round(im.height * s))
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height)
+      resolve(trimCanvas(c) || url)
+    }
+    im.onerror = () => resolve(url)
+    im.src = url
+  })
+}
+function wireSignature() {
+  const c = document.getElementById('sigpad')
+  if (!c || !c.getContext) return
+  const x = c.getContext('2d')
+  if (m.esigData && typeof Image !== 'undefined') {
+    const im = new Image()
+    im.onload = () => x.drawImage(im, 0, 0, c.width, c.height)
+    im.src = m.esigData
+  }
+  let down = false,
+    last = null
+  const pos = (ev) => {
+    const r = c.getBoundingClientRect()
+    return [
+      ((ev.clientX - r.left) * c.width) / r.width,
+      ((ev.clientY - r.top) * c.height) / r.height,
+    ]
+  }
+  c.addEventListener('pointerdown', (ev) => {
+    down = true
+    last = pos(ev)
+    if (c.setPointerCapture) c.setPointerCapture(ev.pointerId)
+    ev.preventDefault()
+  })
+  c.addEventListener('pointermove', (ev) => {
+    if (!down) return
+    const p = pos(ev)
+    x.strokeStyle = '#111'
+    x.lineWidth = 3.4
+    x.lineCap = 'round'
+    x.lineJoin = 'round'
+    x.beginPath()
+    x.moveTo(last[0], last[1])
+    x.lineTo(p[0], p[1])
+    x.stroke()
+    last = p
+    ev.preventDefault()
+  })
+  const end = () => {
+    if (!down) return
+    down = false
+    const data = trimCanvas(c)
+    if (data) {
+      m.esigData = data
+      invalidate()
+      draw()
+    }
+  }
+  c.addEventListener('pointerup', end)
+  c.addEventListener('pointerleave', end)
+  c.addEventListener('pointercancel', end)
+}
+function dataURLBytes(url) {
+  const b64 = String(url).split(',')[1] || ''
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
 }
 function employee(w, i) {
   const W = (k, l, opts) => field(w, k, l, opts),
@@ -2797,6 +3099,14 @@ function review() {
       : '') +
     (a.warnings.length ? note(a.warnings.map(esc).join('<br>'), 'warn') : '') +
     (a.errors.length ? note(a.errors.map(esc).join('<br>'), 'error') : '') +
+    (m.esig && m.esigData
+      ? note(
+          t(
+            'Tandatangan elektronik akan disertakan pada setiap borang yang dipilih. Status draf tempatan; penerimaan PERKESO belum disahkan.',
+            'The electronic signature will be embedded in every selected form. Local draft status; PERKESO acceptance is unverified.',
+          ),
+        )
+      : '') +
     '<p class="small">' +
     t(
       'Medan pilihan boleh kosong. Semak syarat pengemukaan, tandatangan dan cap sebelum menyerahkan dokumen.',
@@ -2819,6 +3129,29 @@ async function generate() {
     draw()
     return
   }
+  if (m.esig) {
+    if ((m.esigMode || 'draw') === 'type' && String(m.esigName || '').trim()) {
+      const generated = typedSignature(m.esigName)
+      if (generated) m.esigData = generated
+    }
+    if (!m.esigData) {
+      msg = t(
+        'Lukis, taip atau muat naik tandatangan elektronik dahulu.',
+        'Draw, type or upload the electronic signature first.',
+      )
+      draw()
+      return
+    }
+  }
+  const sig =
+    m.esig && m.esigData
+      ? {
+          bytes: dataURLBytes(m.esigData),
+          kind: /^data:image\/jpe?g/.test(m.esigData) ? 'jpg' : 'png',
+          name: String(m.esigName || m.sign || m.rep || '').trim(),
+          at: new Date().toISOString(),
+        }
+      : undefined
   invalidate()
   const id = revision
   busy = true
@@ -2826,7 +3159,7 @@ async function generate() {
   const result = []
   try {
     for (const job of planData.jobs) {
-      const bytes = await makePDF(job)
+      const bytes = await makePDF(job, sig)
       if (revision !== id) return
       result.push({ f: job.f, n: job.pages.length, bytes })
     }
@@ -2887,6 +3220,15 @@ function preview() {
           t(
             'Surat dan peta lakaran dijana tempatan. Bukan dokumen rasmi PERKESO.',
             'The letter and sketch map are generated locally. Not an official PERKESO document.',
+          ),
+          'warn',
+        )
+      : '') +
+    (m.esig
+      ? note(
+          t(
+            'PDF ini mengandungi tandatangan elektronik imej. Bukan tandatangan digital bertauliah.',
+            'This PDF contains an image electronic signature. Not a certified digital signature.',
           ),
           'warn',
         )
@@ -2994,6 +3336,7 @@ function draw() {
     root
       .querySelectorAll('button,input,select')
       .forEach((x) => (x.disabled = true))
+  wireSignature()
 }
 function gotoStep(i) {
   if (
@@ -3082,6 +3425,48 @@ root.addEventListener('change', async (ev) => {
     draw()
     return
   }
+  if (el.id === 'sigfile') {
+    const file = el.files && el.files[0]
+    if (!file) return
+    if (file.size > 2 * 1024 * 1024) {
+      msg = t(
+        'Imej tandatangan terlalu besar. Had 2 MB.',
+        'Signature image is too large. Limit 2 MB.',
+      )
+      draw()
+      return
+    }
+    const kind = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : ''
+    if (!kind) {
+      msg = t('Gunakan imej PNG atau JPG.', 'Use a PNG or JPG image.')
+      draw()
+      return
+    }
+    const buf = new Uint8Array(await file.arrayBuffer())
+    const ok =
+      kind === 'png'
+        ? buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47
+        : buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
+    if (!ok) {
+      msg = t('Fail imej tidak sah.', 'Invalid image file.')
+      draw()
+      return
+    }
+    let bin = ''
+    for (let i = 0; i < buf.length; i += 0x8000)
+      bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+    const url = 'data:image/' + kind + ';base64,' + btoa(bin)
+    invalidate()
+    const trimmed = await trimSignatureURL(url)
+    if (!trimmed) {
+      msg = t(
+        'Imej tandatangan terlalu besar untuk diproses.',
+        'Signature image is too large to process.',
+      )
+    } else m.esigData = trimmed
+    draw()
+    return
+  }
   if (el.type !== 'checkbox' && el.tagName !== 'SELECT') return
   invalidate()
   if (ds.form) {
@@ -3103,6 +3488,8 @@ root.addEventListener('change', async (ev) => {
       return
     }
     o[ds.field] = el.type === 'checkbox' ? el.checked : el.value
+    if (ds.field === 'esig' && el.checked && !m.esigMode) m.esigMode = 'draw'
+    if (ds.field === 'esigMode') m.esigData = ''
     if (ds.field === 'mode') {
       manual = false
       staged = []
@@ -3187,6 +3574,20 @@ root.addEventListener('click', async (ev) => {
   if (act === 'cancel') {
     staged = []
     msg = ''
+  }
+  if (act === 'sigclear') {
+    invalidate()
+    m.esigData = ''
+  }
+  if (act === 'sigtype') {
+    invalidate()
+    const typed = typedSignature(m.esigName || m.sign || m.rep || '')
+    if (typed) m.esigData = typed
+    else
+      msg = t(
+        'Taip nama atau lukis tandatangan dahulu.',
+        'Type a name or draw the signature first.',
+      )
   }
   if (act === 'generate') return generate()
   if (act === 'view') active = Number(arg)

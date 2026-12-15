@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
+import { signaturePng } from './png.mjs'
 const { parseHTML, DOMParser } = await import(
   process.env.LINKEDOM ||
     process.env.HOME + '/.bun/install/cache/linkedom@0.18.13@@@1/worker.js'
@@ -307,6 +308,33 @@ assert(
   app.plan({ company: 'X'.repeat(51) }, [], ['B1'], (x) => x).errors.length,
 )
 pass('overflow rejection')
+click('start-worker')
+click('next')
+click('next')
+set('m-esig', true)
+assert($('#m-esigMode'), 'm-esigMode')
+set('m-esigMode', 'upload')
+assert($('#sigfile'), 'sigfile')
+const sigPng = signaturePng()
+Object.defineProperty($('#sigfile'), 'files', {
+  value: [new Blob([sigPng], { type: 'image/png' })],
+  configurable: true,
+})
+$('#sigfile').dispatchEvent(new window.Event('change', { bubbles: true }))
+await wait(() => !!app.get().m.esigData)
+assert.match(app.get().m.esigData, /^data:image\/png;base64,/)
+const sigJob = app.plan(app.get().m, app.get().workers, ['B1'], (x) => x).jobs[0]
+const sigBytes = await app.makePDF(sigJob, {
+  bytes: new Uint8Array(sigPng),
+  kind: 'png',
+  name: 'WAKIL UJIAN',
+  at: '2026-12-15T00:00:00.000Z',
+})
+const plainBytes = await app.makePDF(sigJob)
+const latin = new TextDecoder('latin1')
+assert.match(latin.decode(sigBytes), /\/Subtype\s*\/Image/)
+assert.doesNotMatch(latin.decode(plainBytes), /\/Subtype\s*\/Image/)
+pass('signature upload and image embedding')
 assert(
   !/\b(localStorage|sessionStorage|indexedDB|sendBeacon|XMLHttpRequest|fetch)\b/.test(
     fs.readFileSync('web/app.js', 'utf8') +

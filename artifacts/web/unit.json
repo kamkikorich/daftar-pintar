@@ -30,5 +30,9 @@
   "blank business name falls back",
   "phone flat field keeps dash",
   "form date printed in signature block",
-  "form date printed in cover letter"
+  "form date printed in cover letter",
+  "signature matrix upright",
+  "signature matrix rotated",
+  "signature fit preserves aspect and centres",
+  "signature boxes cover all forms"
 ]

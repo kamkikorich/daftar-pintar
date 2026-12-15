@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const {suggest,plan,mapped,normalizeField,icFormat,phoneFormat}=new Function('templates',fs.readFileSync('web/pdf.js','utf8')+';return {suggest,plan,mapped,normalizeField,icFormat,phoneFormat}')(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('web/layout.json'))).map(([f,layout])=>[f,{layout,stars:[]}])))
+const {suggest,plan,mapped,normalizeField,icFormat,phoneFormat,sigBox,sigRect,fitSignature,sigMatrix}=new Function('templates',fs.readFileSync('web/pdf.js','utf8')+';return {suggest,plan,mapped,normalizeField,icFormat,phoneFormat,sigBox,sigRect,fitSignature,sigMatrix}')(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('web/layout.json'))).map(([f,layout])=>[f,{layout,stars:[]}])))
 const cases=[]
 function test(desc,fn){fn();cases.push(desc)}
 const args={mode:'new',type:'local'}
@@ -36,5 +36,18 @@ test('blank business name falls back',()=>assert.equal(mapped({employer:'Maju Ja
 test('phone flat field keeps dash',()=>assert.equal(plan({mode:'portal',employer:'X',reg:'202301234567',app:'Siti',appID:'900101-14-5678',appTel:'012-3456789',appEmail:'a@b.com',sign:'Ali',signJob:'Pengurus'},[],['ID'],s=>s).jobs.find(j=>j.f==='ID').pages[0].filter(m=>m[0]==='B3').map(m=>m[1]).join(''),'012-3456789'))
 test('form date printed in signature block',()=>assert.equal(plan({mode:'existing',formDate:'2026-12-14'},[],['B1'],s=>s).jobs.find(j=>j.f==='B1').pages[0].filter(m=>m[0]==='B5').map(m=>m[1]).join(''),'14122026'))
 test('form date printed in cover letter',()=>assert(plan({mode:'new',formDate:'2026-12-14'},[],['B1'],s=>s).jobs.find(j=>j.f==='Surat').pages[0].some(op=>op[0]==='T'&&String(op[6]).includes('14/12/2026'))))
+test('signature matrix upright',()=>assert.deepEqual(sigMatrix({x:10,y:20,w:30,h:40},0),[30,0,0,40,10,732]))
+test('signature matrix rotated',()=>assert.deepEqual(sigMatrix({x:10,y:20,w:30,h:40},90),[0,30,-40,0,60,10]))
+test('signature fit preserves aspect and centres',()=>{
+  const f=fitSignature(300,100,{x:0,y:0,w:100,h:20})
+  assert.ok(Math.abs(f.w/f.h-3)<1e-9)
+  assert.ok(Math.abs(f.x-(100-f.w)/2)<1e-9&&Math.abs(f.y-(20-f.h)/2)<1e-9)
+})
+test('signature boxes cover all forms',()=>{
+  const fs2=['B1','S1','B2','S2','ID','PA','DOM']
+  assert.equal(fs2.filter(f=>{const b=sigBox[f];return !b||!(b.w>0&&b.h>0&&b.x>=0&&b.y>=0&&b.x+b.w<=612&&b.y+b.h<=792)}).length,0)
+  assert.equal(sigRect('B2').rot,90)
+  assert.equal(sigRect('B1').rot,0)
+})
 fs.writeFileSync('artifacts/web/unit.json',JSON.stringify(cases,null,2))
 console.log(cases.length,'PASS')

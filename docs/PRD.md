@@ -12,7 +12,9 @@ Kriteria penerimaan tambahan ialah perubahan nilai membatalkan semua pratonton l
 
 ## Tujuan dan pengguna
 
-Majikan atau wakil menyediakan draf beberapa borang daripada satu set maklumat. Pegawai boleh menyemak hasil cetak. Permohonan, muat naik, kelulusan dan pengesahan akaun kekal di luar produk. Tiada integrasi ASSIST, pengiraan caruman atau tandatangan elektronik.
+Majikan atau wakil menyediakan draf beberapa borang daripada satu set maklumat. Pegawai boleh menyemak hasil cetak. Permohonan, muat naik, kelulusan dan pengesahan akaun kekal di luar produk. Tiada integrasi ASSIST atau pengiraan caruman.
+
+Kemas kini 15 Disember 2026: pilihan tandatangan elektronik (imej) ditambah untuk draf tempatan atas keputusan pemilik. Ia bukan tandatangan digital bertauliah dan belum disahkan untuk penerimaan PERKESO. Lihat docs/DIGITAL_SIGNATURE.md.
 
 ## Aliran yang dicadangkan
 
