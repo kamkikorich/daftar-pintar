@@ -17,6 +17,8 @@ Nota enjin janaan (13 Disember 2026): dokumen "Surat" (surat pengesahan + halama
 
 Nota tandatangan elektronik (15 Disember 2026): pilihan imej tandatangan ditambah dalam langkah wakil (lukis/taip/muat naik). Laluan tanpa tandatangan kekal byte-identik dengan HEAD untuk 7 borang dan Surat. Ujian `tests/signature.mjs` + `tests/signature.py` 15 PASS (struktur, XObject, pusat kotak, piksel hanya dalam kotak 300 DPI); unit 36, DOM 19, e2e desktop/mobile lulus. Dalam persekitaran ini `run.sh` berhenti pada `verify.py` ("missing or clipped" glif kurungan) dan `tests/pdf.py` pada `protected zone B5` (tindihan tarikh sedia ada). Kedua-duanya melibatkan laluan tanpa tandatangan, tidak membaca kod tandatangan dan bukan regresi ciri ini; baseline, `locked.json` dan `original.sha256` tidak diubah. Penerimaan PERKESO bagi tandatangan imej kekal NOT VERIFIED dan pelepasan kekal NO-GO.
 
+Deploy 15 Disember 2026: pemilik mengarahkan push dan penerbitan GitHub Pages secara eksplisit walaupun mandat melarang deploy. Laman awam memaparkan draf ini; kelulusan rasmi dan pelepasan produksi kekal NO-GO.
+
 ---
 
 # Keputusan pelepasan · FAIL / NO-GO
