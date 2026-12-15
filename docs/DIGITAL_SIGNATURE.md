@@ -39,11 +39,12 @@ Surat: kedudukan dikira daripada label "Tandatangan:"/"Signature:" pada baris pe
 
 ## Ujian
 
-- `node tests/unit.mjs` — 36 PASS (termasuk matriks, nisbah aspek dan liputan kotak).
+- `node tests/unit.mjs` — 38 PASS (termasuk matriks, nisbah aspek, liputan kotak dan had nama ID C2).
 - `node tests/dom.mjs` — 19 PASS (muat naik sintetik + XObject imej).
 - `node tests/signature.mjs` + `python tests/signature.py` — 15 PASS: struktur, tiga aliran asal byte-identik, XObject, pusat kotak, piksel hanya berubah dalam kotak (300 DPI).
 - `node tests/e2e.cjs` — desktop dan mobile PASS: taip, lukis pada kanvas, jana PDF, ZIP; tiada rangkaian/storan.
-- `python tests/slots.py` — 9924 slot lulus (laluan tanpa tandatangan).
+- `python tests/slots.py` — 9928 slot lulus (laluan tanpa tandatangan).
+- Had nama `ID C2` dinaikkan 16 → 18 aksara kerana 18 aksara masih berada dalam garisan templat; 19 aksara ditolak tanpa pemotongan senyap. Disemak visual pada 200 DPI dan melalui ujian unit.
 - `python build.py` dan `tests/isolate.mjs` lulus.
 
 Batasan yang direkod:

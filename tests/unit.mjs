@@ -36,6 +36,8 @@ test('blank business name falls back',()=>assert.equal(mapped({employer:'Maju Ja
 test('phone flat field keeps dash',()=>assert.equal(plan({mode:'portal',employer:'X',reg:'202301234567',app:'Siti',appID:'900101-14-5678',appTel:'012-3456789',appEmail:'a@b.com',sign:'Ali',signJob:'Pengurus'},[],['ID'],s=>s).jobs.find(j=>j.f==='ID').pages[0].filter(m=>m[0]==='B3').map(m=>m[1]).join(''),'012-3456789'))
 test('form date printed in signature block',()=>assert.equal(plan({mode:'existing',formDate:'2026-12-14'},[],['B1'],s=>s).jobs.find(j=>j.f==='B1').pages[0].filter(m=>m[0]==='B5').map(m=>m[1]).join(''),'14122026'))
 test('form date printed in cover letter',()=>assert(plan({mode:'new',formDate:'2026-12-14'},[],['B1'],s=>s).jobs.find(j=>j.f==='Surat').pages[0].some(op=>op[0]==='T'&&String(op[6]).includes('14/12/2026'))))
+test('ID signature name fits 18 characters',()=>assert(!plan({mode:'portal',rep:'ABCDEFGHIJKLMNOPQR',sameSigner:true},[],['ID'],s=>s).errors.some(e=>e.startsWith('ID · C2'))))
+test('ID signature name rejects 19 characters',()=>assert(plan({mode:'portal',rep:'ABCDEFGHIJKLMNOPQRS',sameSigner:true},[],['ID'],s=>s).errors.some(e=>e.startsWith('ID · C2'))))
 test('signature matrix upright',()=>assert.deepEqual(sigMatrix({x:10,y:20,w:30,h:40},0),[30,0,0,40,10,732]))
 test('signature matrix rotated',()=>assert.deepEqual(sigMatrix({x:10,y:20,w:30,h:40},90),[0,30,-40,0,60,10]))
 test('signature fit preserves aspect and centres',()=>{

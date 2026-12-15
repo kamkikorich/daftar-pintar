@@ -31,6 +31,8 @@
   "phone flat field keeps dash",
   "form date printed in signature block",
   "form date printed in cover letter",
+  "ID signature name fits 18 characters",
+  "ID signature name rejects 19 characters",
   "signature matrix upright",
   "signature matrix rotated",
   "signature fit preserves aspect and centres",
