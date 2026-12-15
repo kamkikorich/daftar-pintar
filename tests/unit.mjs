@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const {suggest,plan,mapped,normalizeField,icFormat,phoneFormat,sigBox,sigRect,fitSignature,sigMatrix}=new Function('templates',fs.readFileSync('web/pdf.js','utf8')+';return {suggest,plan,mapped,normalizeField,icFormat,phoneFormat,sigBox,sigRect,fitSignature,sigMatrix}')(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('web/layout.json'))).map(([f,layout])=>[f,{layout,stars:[]}])))
+const {suggest,plan,mapped,normalizeField,icFormat,phoneFormat,sigBox,sigRect,fitSignature,sigMatrix,idSectionC,glyphSlots,lineMid}=new Function('templates',fs.readFileSync('web/pdf.js','utf8')+';return {suggest,plan,mapped,normalizeField,icFormat,phoneFormat,sigBox,sigRect,fitSignature,sigMatrix,idSectionC,glyphSlots,lineMid}')(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('web/layout.json'))).map(([f,layout])=>[f,{layout,stars:[]}])))
 const cases=[]
 function test(desc,fn){fn();cases.push(desc)}
 const args={mode:'new',type:'local'}
@@ -38,6 +38,24 @@ test('form date printed in signature block',()=>assert.equal(plan({mode:'existin
 test('form date printed in cover letter',()=>assert(plan({mode:'new',formDate:'2026-12-14'},[],['B1'],s=>s).jobs.find(j=>j.f==='Surat').pages[0].some(op=>op[0]==='T'&&String(op[6]).includes('14/12/2026'))))
 test('ID signature name fits 18 characters',()=>assert(!plan({mode:'portal',rep:'ABCDEFGHIJKLMNOPQR',sameSigner:true},[],['ID'],s=>s).errors.some(e=>e.startsWith('ID · C2'))))
 test('ID signature name rejects 19 characters',()=>assert(plan({mode:'portal',rep:'ABCDEFGHIJKLMNOPQRS',sameSigner:true},[],['ID'],s=>s).errors.some(e=>e.startsWith('ID · C2'))))
+test('ID name and date centred on original lines',()=>{
+  const name='ABCDEFGHIJKLMNOPQR'
+  const slots=glyphSlots(name,idSectionC.signLine,idSectionC.nameBaseline)
+  const start=slots[0][0]*0.24-2.1
+  assert.ok(Math.abs(start+name.length*idSectionC.step/2-lineMid(idSectionC.signLine))<0.01)
+  const date=glyphSlots('15/12/2026',idSectionC.dateLine,idSectionC.dateBaseline)
+  const width=date.length*idSectionC.step
+  assert.ok(width<=idSectionC.dateLine.x2-idSectionC.dateLine.x1)
+  assert.ok(Math.abs((date[0][0]*0.24-2.1)+width/2-lineMid(idSectionC.dateLine))<0.01)
+  assert.ok(idSectionC.dateLine.y-idSectionC.dateBaseline>=2)
+  assert.ok(idSectionC.dateLine.y-idSectionC.dateBaseline<=6)
+})
+test('ID signature box clears name baseline',()=>{
+  const fit=fitSignature(480,160,sigRect('ID'))
+  assert.ok(fit.y+fit.h<idSectionC.nameBaseline-3)
+  assert.ok(fit.x>=idSectionC.signLine.x1&&fit.x+fit.w<=idSectionC.signLine.x2)
+})
+test('ID date prints DD/MM/YYYY',()=>assert.equal(plan({mode:'portal',formDate:'2026-12-15'},[],['ID'],s=>s).jobs[0].pages[0].filter(m=>m[0]==='C5').map(m=>m[1]).join(''),'15/12/2026'))
 test('signature matrix upright',()=>assert.deepEqual(sigMatrix({x:10,y:20,w:30,h:40},0),[30,0,0,40,10,732]))
 test('signature matrix rotated',()=>assert.deepEqual(sigMatrix({x:10,y:20,w:30,h:40},90),[0,30,-40,0,60,10]))
 test('signature fit preserves aspect and centres',()=>{

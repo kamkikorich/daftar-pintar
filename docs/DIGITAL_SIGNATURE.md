@@ -37,9 +37,28 @@ Kotak dalam pt paparan (asalan kiri atas, 612 × 792). Diukur daripada templat t
 
 Surat: kedudukan dikira daripada label "Tandatangan:"/"Signature:" pada baris pengesahan dan baris "Dilakar oleh". Bukti ukuran: `artifacts/web/signature/templates/` (7 PDF diekstrak daripada templat tersemat, hash sepadan `original.sha256`) dan crop dalam `artifacts/web/signature/crops/`.
 
+## Seksyen C borang ID · pembaikan 15 Disember 2026
+
+Kecacatan: imej tandatangan bertindih nama (`C2`) kerana kedua-duanya menggunakan ruang yang sama, dan tarikh menggunakan 8 slot kotak yang tersebar melepasi garisan. Geometri sebenar templat: garisan tandatangan/nama `x 55.5–171.2, y 591.12`; garisan tarikh `x 483.1–548.9, y 590.64`; teks perakuan berakhir pada `y 555.9`.
+
+| Elemen | Sebelum | Selepas |
+|---|---|---|
+| Kotak tandatangan | x 55.5, y 566, w 115.7, h 24 (bertindih nama) | x 58.35, y 558, w 110, h 19.5 (atas nama) |
+| Baseline nama | 585.14, slot bermula x 69, langkah 5.61 pt | 586.5, berpusat pada 113.35, langkah fon 4.2 pt |
+| Tarikh | 8 digit, langkah 13.6, y 581, melepasi 548.9 | `DD/MM/YYYY`, berpusat pada 516.0, baseline 586.0 |
+
+- Imej ditengahkan pada titik tengah garisan; nisbah aspek dikekalkan melalui `fitSignature`.
+- Nama 18 aksara berpusat tanpa mengubah saiz fon; had C2 kekal 18.
+- Tarikh `15/12/2026` berpusat, lebar 42 pt dalam garisan 65.8 pt, jarak baseline ke garisan 4.6 pt.
+- Jawatan `C3` disemak berada dalam garisan `x 204.3–306.1`; `C4` (cap) kekal manual. Tiada perubahan pada label, garisan atau bahagian UNTUK KEGUNAAN PERKESO.
+- Borang lain disemak byte-identik dengan commit sebelumnya; hanya PDF ID berubah seperti yang dimaksudkan.
+
+Bukti: `artifacts/web/sectionc/` (8 variasi, render Poppler + MuPDF 300/600 DPI) dan `artifacts/web/signature/sectionC-before-after.png`.
+
 ## Ujian
 
-- `node tests/unit.mjs` — 38 PASS (termasuk matriks, nisbah aspek, liputan kotak dan had nama ID C2).
+- `node tests/unit.mjs` — 41 PASS (termasuk matriks, nisbah aspek, liputan kotak, had nama dan pusat Seksyen C).
+- `node tests/sectionc.mjs` + `python tests/sectionc.py` — 25 PASS: bbox, pusat, jarak garisan, aspek, tiada pertindihan, dua enjin pada 300/600 DPI.
 - `node tests/dom.mjs` — 19 PASS (muat naik sintetik + XObject imej).
 - `node tests/signature.mjs` + `python tests/signature.py` — 15 PASS: struktur, tiga aliran asal byte-identik, XObject, pusat kotak, piksel hanya berubah dalam kotak (300 DPI).
 - `node tests/e2e.cjs` — desktop dan mobile PASS: taip, lukis pada kanvas, jana PDF, ZIP; tiada rangkaian/storan.

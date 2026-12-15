@@ -19,6 +19,79 @@ const chunk = (type, data) => {
   return Buffer.concat([head, body, crc])
 }
 
+export function trimPng(buf, pad = 4) {
+  let off = 8,
+    w = 0,
+    h = 0
+  const idat = []
+  while (off < buf.length) {
+    const len = buf.readUInt32BE(off),
+      type = buf.toString('ascii', off + 4, off + 8),
+      data = buf.subarray(off + 8, off + 8 + len)
+    if (type === 'IHDR') {
+      w = data.readUInt32BE(0)
+      h = data.readUInt32BE(4)
+      if (data[8] !== 8 || data[9] !== 6) throw Error('PNG must be RGBA8')
+    }
+    if (type === 'IDAT') idat.push(data)
+    if (type === 'IEND') break
+    off += 12 + len
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat))
+  const px = Buffer.alloc(w * h * 4)
+  for (let y = 0; y < h; y++) {
+    if (raw[y * (w * 4 + 1)] !== 0) throw Error('PNG filter unsupported')
+    raw.copy(px, y * w * 4, y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1))
+  }
+  let minX = w,
+    minY = h,
+    maxX = -1,
+    maxY = -1
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (px[(y * w + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+      }
+  if (maxX < 0) throw Error('empty signature')
+  minX = Math.max(0, minX - pad)
+  minY = Math.max(0, minY - pad)
+  maxX = Math.min(w - 1, maxX + pad)
+  maxY = Math.min(h - 1, maxY + pad)
+  const cw = maxX - minX + 1,
+    ch = maxY - minY + 1
+  const out = Buffer.alloc(cw * ch * 4)
+  for (let y = 0; y < ch; y++)
+    px.copy(
+      out,
+      y * cw * 4,
+      ((minY + y) * w + minX) * 4,
+      ((minY + y) * w + minX + cw) * 4,
+    )
+  const rawOut = Buffer.alloc((cw * 4 + 1) * ch)
+  for (let y = 0; y < ch; y++) {
+    rawOut[y * (cw * 4 + 1)] = 0
+    out.copy(rawOut, y * (cw * 4 + 1) + 1, y * cw * 4, (y + 1) * cw * 4)
+  }
+  const ihdr = Buffer.alloc(13)
+  ihdr.writeUInt32BE(cw, 0)
+  ihdr.writeUInt32BE(ch, 4)
+  ihdr[8] = 8
+  ihdr[9] = 6
+  return {
+    bytes: Buffer.concat([
+      Buffer.from('89504e470d0a1a0a', 'hex'),
+      chunk('IHDR', ihdr),
+      chunk('IDAT', zlib.deflateSync(rawOut)),
+      chunk('IEND', Buffer.alloc(0)),
+    ]),
+    width: cw,
+    height: ch,
+  }
+}
+
 export function signaturePng(w = 480, h = 160) {
   const px = Buffer.alloc(w * h * 4)
   const plot = (x, y, r = 17) => {

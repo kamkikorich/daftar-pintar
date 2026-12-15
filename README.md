@@ -20,6 +20,8 @@ node tests/isolate.mjs
 node tests/dom.mjs
 node tests/signature.mjs
 python tests/signature.py
+node tests/sectionc.mjs
+python tests/sectionc.py
 python tests/slots.py
 python tests/pdf.py
 ```

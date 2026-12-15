@@ -4,9 +4,11 @@ const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { chromium } = require('playwright')
 const JSZip = require('jszip')
+let signaturePng
 const target = pathToFileURL(path.resolve('Daftar-Pintar.html')).href
 const directory = 'artifacts/web/browser'
 async function run() {
+  ;({ signaturePng } = await import('./png.mjs'))
   const browser = await chromium.launch(
     process.env.CHROME ? { executablePath: process.env.CHROME } : {},
   )
@@ -192,6 +194,32 @@ async function run() {
           (await sigZip.file(f).async('nodebuffer')).toString('latin1'),
           /\/Subtype\s*\/Image/,
         )
+      await page.locator('[data-act=reset]').first().click()
+      await press('start-worker')
+      for (let j = 0; j < 2; j++) await press('next')
+      await page.check('#m-esig')
+      await page.selectOption('#m-esigMode', 'upload')
+      await page.setInputFiles('#sigfile', {
+        name: 'padded.png',
+        mimeType: 'image/png',
+        buffer: signaturePng(1200, 600),
+      })
+      await page.locator('.sig-preview').waitFor()
+      await press('next')
+      await page.setInputFiles('#excel', 'artifacts/web/Pekerja-1.xlsx')
+      await page.locator('[data-act=accept]').waitFor()
+      await press('accept')
+      await press('next')
+      await press('generate')
+      await page.locator('#download').waitFor()
+      const paddedZip = await JSZip.loadAsync(
+        await save('[data-act=zip]', 'Daftar-Pintar.zip'),
+      )
+      const paddedPdf = (
+        await paddedZip.file('B2.pdf').async('nodebuffer')
+      ).toString('latin1')
+      assert.doesNotMatch(paddedPdf, /\/Width 1200\b/)
+      assert.doesNotMatch(paddedPdf, /\/Height 600\b/)
       await page.locator('[data-act=reset]').first().click()
       assert.deepEqual(requests, [])
       assert.deepEqual(errors, [])

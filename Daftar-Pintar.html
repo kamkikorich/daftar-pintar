@@ -846,7 +846,7 @@ const sigBox = {
   S1: { x: 88.9, y: 602.5, w: 132.7, h: 24.5 },
   B2: { x: 84.4, y: 466, w: 137.8, h: 17.5 },
   S2: { x: 84.4, y: 466, w: 137, h: 17.5 },
-  ID: { x: 55.5, y: 566, w: 115.7, h: 24 },
+  ID: { x: 58.35, y: 558, w: 110, h: 19.5 },
   PA: { x: 255.2, y: 686.5, w: 244.4, h: 12.5 },
   DOM: { x: 242.3, y: 710, w: 182, h: 12.5 },
 }
@@ -861,6 +861,22 @@ const sigMatrix = (r, rot) =>
   rot
     ? [0, r.w, -r.h, 0, r.y + r.h, r.x]
     : [r.w, 0, 0, r.h, r.x, 792 - (r.y + r.h)]
+/* Seksyen C borang ID: garisan asal dan baseline untuk nama/tarikh. */
+const idSectionC = {
+  signLine: { x1: 55.5, x2: 171.2, y: 591.12 },
+  dateLine: { x1: 483.1, x2: 548.9, y: 590.64 },
+  nameBaseline: 586.5,
+  dateBaseline: 586,
+  step: 4.2,
+}
+const lineMid = (l) => (l.x1 + l.x2) / 2
+const glyphSlots = (text, line, baseline, step = 4.2) => {
+  const start = lineMid(line) - (text.length * step) / 2
+  return Array.from(text, (_, i) => [
+    Math.round(((start + i * step + 2.1) / 0.24) * 100) / 100,
+    Math.round(((baseline - 2.03) / 0.24) * 100) / 100,
+  ])
+}
 function suggest(m, workers) {
   const set = new Set(
     m.mode === 'portal' ? ['ID'] : m.mode === 'new' ? ['B1'] : [],
@@ -1509,8 +1525,13 @@ function plan(m, workers, selected, t) {
             )
             continue
           }
+          const centred =
+            f === 'ID' && k === 'C2'
+              ? glyphSlots(v, idSectionC.signLine, idSectionC.nameBaseline)
+              : null
           Array.from(v).forEach((ch, i) => {
-            if (ch !== ' ') marks.push([k, ch, ...slots[i]])
+            if (ch !== ' ')
+              marks.push([k, ch, ...(centred ? centred[i] : slots[i])])
           })
         }
       })
@@ -1536,9 +1557,22 @@ function plan(m, workers, selected, t) {
       const datePos = manualDate[f]
       const dateValue = dateDigits(strings(m.formDate))
       if (dateKey && datePos && /^\d{8}$/.test(dateValue)) {
-        const dateBoxes = dateSlots(datePos[0], datePos[1])
-        for (let i = 0; i < 8; i++)
-          marks.push([dateKey, dateValue[i], ...dateBoxes[i]])
+        if (f === 'ID') {
+          const text =
+            dateValue.slice(0, 2) +
+            '/' +
+            dateValue.slice(2, 4) +
+            '/' +
+            dateValue.slice(4)
+          const boxes = glyphSlots(text, idSectionC.dateLine, idSectionC.dateBaseline)
+          Array.from(text).forEach((ch, i) =>
+            marks.push([dateKey, ch, ...boxes[i]]),
+          )
+        } else {
+          const dateBoxes = dateSlots(datePos[0], datePos[1])
+          for (let i = 0; i < 8; i++)
+            marks.push([dateKey, dateValue[i], ...dateBoxes[i]])
+        }
       }
       pages.push(marks)
     }
